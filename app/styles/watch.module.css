@@ -1,0 +1,70 @@
+.partePrincipalVideo {
+  background-color: #0f0f0f;
+  min-height: 100vh;
+  padding: 4px 30px;
+  color: #eeeeee;
+}
+
+.video {
+  display: flex;
+  gap: 24px;
+}
+
+.columnaPrincipal {
+  flex: 3;
+}
+
+.contenedorReproductor {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: black;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.reproductor {
+  width: 100%;
+  height: 100%;
+}
+
+.titulo {
+  font-size: 20px;
+  margin: 12px 0;
+  font-weight: bold;
+}
+
+.infoCanal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.avatarGrande {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #555;
+}
+
+.btnSuscribir {
+  background-color: #eeeeee;
+  color: black;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-left: auto;
+}
+
+.columnaLateral {
+  flex: 1;
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .columnaLateral {
+    display: block;
+  }
+}
