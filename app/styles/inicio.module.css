@@ -205,6 +205,14 @@
 
 /* Lateral */
 
+.enlaceGlobal {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  width: 100%;
+}
+
 .tarjetaVideo {
   display: flex;
   flex-direction: column;
@@ -245,4 +253,32 @@
 .tarjetaLateral .info {
   margin-top: 0;
   padding: 0;
+}
+
+.contenedorImagen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: black;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.duracionFija,
+.temporizadorReversa {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background-color: #000000cc;
+  color: #eeeeee;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  z-index: 10;
+  font-family: monospace;
+}
+
+.temporizadorReversa {
+  background-color: #000000cc;
 }

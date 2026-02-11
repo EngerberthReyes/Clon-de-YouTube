@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import css from "../../styles/inicio.module.css";
+import { useRef, useState, useEffect } from "react";
+import cssInicio from "../../styles/inicio.module.css";
 
 interface Video {
   id: string;
@@ -12,46 +13,123 @@ interface Video {
   tiempo: string;
 }
 
-export default function TarjetasVideos({
+const TarjetasVideos = ({
   video,
   variante = "inicio",
 }: {
   video: Video;
   variante?: "inicio" | "lateral";
-}) {
-  const claseContenedor = `${css.tarjetaVideo} ${variante === "lateral" ? css.tarjetaLateral : ""}`;
+}) => {
+  const referenciaVideo = useRef<HTMLVideoElement>(null);
+  const [tiempoRestante, setTiempoRestante] = useState("");
+  const [hoverActivo, setHoverActivo] = useState(false);
+  const [videoFinalizado, setVideoFinalizado] = useState(false);
+
+  const esLateral = variante === "lateral";
+
+  const formatearTiempo = (segundosTotales: number) => {
+    if (isNaN(segundosTotales) || segundosTotales < 0) return "00:00";
+    const horas = Math.floor(segundosTotales / 3600);
+    const minutos = Math.floor((segundosTotales % 3600) / 60);
+    const segundos = Math.floor(segundosTotales % 60);
+
+    const mm = minutos.toString().padStart(2, "0");
+    const ss = segundos.toString().padStart(2, "0");
+
+    if (horas > 0) {
+      const hh = horas.toString().padStart(2, "0");
+      return `${hh}:${mm}:${ss}`;
+    }
+    return `${mm}:${ss}`;
+  };
+
+  useEffect(() => {
+    let idFotograma: number;
+    const actualizarReloj = () => {
+      if (referenciaVideo.current && hoverActivo && !videoFinalizado) {
+        const restante =
+          referenciaVideo.current.duration -
+          referenciaVideo.current.currentTime;
+        setTiempoRestante(formatearTiempo(restante > 0 ? restante : 0));
+        idFotograma = requestAnimationFrame(actualizarReloj);
+      }
+    };
+    if (hoverActivo && !videoFinalizado) {
+      idFotograma = requestAnimationFrame(actualizarReloj);
+    }
+    return () => cancelAnimationFrame(idFotograma);
+  }, [hoverActivo, videoFinalizado]);
+
+  const alEntrarMouse = () => {
+    setVideoFinalizado(false);
+    setHoverActivo(true);
+    referenciaVideo.current?.play().catch(() => {});
+  };
+
+  const alSalirMouse = () => {
+    setHoverActivo(false);
+    setVideoFinalizado(false);
+    if (referenciaVideo.current) {
+      referenciaVideo.current.pause();
+      referenciaVideo.current.currentTime = 0.5;
+    }
+  };
+
+  const alTerminarVideo = () => {
+    setVideoFinalizado(true);
+    if (referenciaVideo.current) {
+      referenciaVideo.current.pause();
+      referenciaVideo.current.currentTime = 0.5;
+    }
+  };
+
+  const urlVideo = `/watch/${video.id}`;
 
   return (
-    <article className={claseContenedor}>
-      <Link href={`/watch/${video.id}`} className={css.enlaceVideo}>
-        <section className={css.contenedorImagen}>
-          <video
-            src={`${video.src}#t=0.5`}
-            className={css.imagen}
-            muted
-            onMouseEnter={(e) => e.currentTarget.play()}
-            onMouseLeave={(e) => {
-              e.currentTarget.pause();
-              e.currentTarget.currentTime = 0.5;
-            }}
-          />
-        </section>
+    <section
+      className={`${cssInicio.tarjetaVideo} ${esLateral ? cssInicio.tarjetaLateral : ""}`}
+      onMouseEnter={alEntrarMouse}
+      onMouseLeave={alSalirMouse}
+    >
+      <Link href={urlVideo} className={cssInicio.contenedorImagen}>
+        <video
+          ref={referenciaVideo}
+          src={`${video.src}#t=0.5`}
+          className={cssInicio.imagen}
+          muted
+          playsInline
+          onEnded={alTerminarVideo}
+        />
+        {hoverActivo && !videoFinalizado ? (
+          <section className={cssInicio.temporizadorReversa}>
+            {tiempoRestante}
+          </section>
+        ) : (
+          <section className={cssInicio.duracionFija}>{video.tiempo}</section>
+        )}
       </Link>
-      <section className={css.info}>
-        {variante === "inicio" && <section className={css.avatar} />}
 
-        <section className={css.textos}>
-          <Link href={`/watch/${video.id}`} className={css.enlaceVideo}>
-            <h3 className={css.titulo}>{video.titulo}</h3>
+      <section
+        className={`${cssInicio.info} ${esLateral ? cssInicio.infoLateral : ""}`}
+      >
+        {!esLateral && <section className={cssInicio.avatar} />}
+
+        <section className={cssInicio.textos}>
+          <Link href={urlVideo} className={cssInicio.enlaceTitulo}>
+            <h3 className={cssInicio.titulo}>{video.titulo}</h3>
           </Link>
-          <p className={css.canal}>{video.canal}</p>
-          <Link href={`/watch/${video.id}`} className={css.enlaceVideo}>
-            <p className={css.metadatos}>
+
+          <p className={cssInicio.canal}>{video.canal}</p>
+
+          <Link href={urlVideo} className={cssInicio.enlaceMetadatos}>
+            <p className={cssInicio.metadatos}>
               {video.vistas} • {video.tiempo}
             </p>
           </Link>
         </section>
       </section>
-    </article>
+    </section>
   );
-}
+};
+
+export default TarjetasVideos;
