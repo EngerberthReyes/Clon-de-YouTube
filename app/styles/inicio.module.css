@@ -1,3 +1,13 @@
+.imagenInicial {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tituloYoutube {
+  font-weight: 600;
+}
+
 .seccionSuperior {
   display: flex;
   justify-content: space-between;

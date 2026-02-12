@@ -9,15 +9,13 @@ interface Video {
   titulo: string;
   vistas: string;
   canal: string;
+  tiempoSubida: string;
   tiempo: string;
 }
 
 export const metadata = {
   title: "Clon de YouTube",
   description: "Clon de YouTube creado con Next.js",
-  icons: {
-    icon: "/logo-pestana.png",
-  },
 };
 
 const obtenerVideos = async (): Promise<Video[]> => {

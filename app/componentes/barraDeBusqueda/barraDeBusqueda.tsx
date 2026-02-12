@@ -8,13 +8,13 @@ const BarraDeBusqueda = () => {
       <Link href={`/`} className={cssInicio.enlaceVideo}>
         <section className={cssInicio.imagenInicial}>
           <Image
-            src="/next.svg"
-            className="dark:invert"
-            alt="Next.js logo"
-            width={100}
-            height={20}
+            src="/youtube-icono.png"
+            alt="YouTube Clon"
+            width={40}
+            height={40}
             priority
           />
+          <h2 className={cssInicio.tituloYoutube}>YouTube Clon</h2>
         </section>
       </Link>
 

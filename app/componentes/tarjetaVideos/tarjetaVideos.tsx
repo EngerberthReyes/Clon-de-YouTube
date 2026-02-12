@@ -10,6 +10,7 @@ interface Video {
   titulo: string;
   vistas: string;
   canal: string;
+  tiempoSubida: string;
   tiempo: string;
 }
 
@@ -69,6 +70,7 @@ const TarjetasVideos = ({
   const alSalirMouse = () => {
     setHoverActivo(false);
     setVideoFinalizado(false);
+    setTiempoRestante("");
     if (referenciaVideo.current) {
       referenciaVideo.current.pause();
       referenciaVideo.current.currentTime = 0.5;
@@ -102,7 +104,7 @@ const TarjetasVideos = ({
         />
         {hoverActivo && !videoFinalizado ? (
           <section className={cssInicio.temporizadorReversa}>
-            {tiempoRestante}
+            {tiempoRestante || video.tiempo}
           </section>
         ) : (
           <section className={cssInicio.duracionFija}>{video.tiempo}</section>
@@ -123,7 +125,7 @@ const TarjetasVideos = ({
 
           <Link href={urlVideo} className={cssInicio.enlaceMetadatos}>
             <p className={cssInicio.metadatos}>
-              {video.vistas} • {video.tiempo}
+              {video.vistas} • {video.tiempoSubida}
             </p>
           </Link>
         </section>

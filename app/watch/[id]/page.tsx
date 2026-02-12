@@ -2,13 +2,13 @@ import cssWatch from "../../styles/watch.module.css";
 import TarjetasVideos from "../../componentes/tarjetaVideos/tarjetaVideos";
 import axios from "axios";
 
-// Definimos la interfaz para evitar errores de tipo
 interface Video {
   id: string;
   src: string;
   titulo: string;
   vistas: string;
   canal: string;
+  tiempoSubida: string;
   tiempo: string;
 }
 
@@ -28,9 +28,6 @@ export const generateMetadata = async ({
   return {
     title: `${tituloLimpio} - YouTube`,
     description: `Viendo ${tituloLimpio} en el YouTube Clon`,
-    icons: {
-      icon: "/logo-pestana.png",
-    },
   };
 };
 
