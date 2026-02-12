@@ -1,38 +1,10 @@
 import cssInicio from "./styles/inicio.module.css";
 import TarjetasVideos from "./componentes/tarjetaVideos/tarjetaVideos";
-import axios from "axios";
-
-interface Video {
-  id: string;
-  src: string;
-  imagen?: string;
-  titulo: string;
-  vistas: string;
-  canal: string;
-  tiempoSubida: string;
-  tiempo: string;
-}
+import { obtenerVideos } from "./api/video/video";
 
 export const metadata = {
   title: "Clon de YouTube",
   description: "Clon de YouTube creado con Next.js",
-};
-
-const obtenerVideos = async (): Promise<Video[]> => {
-  try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-    const res = await axios.get(`${baseUrl}/api/videos`, {
-      headers: {
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-        Pragma: "no-cache",
-        Expires: "0",
-      },
-    });
-    return res.data;
-  } catch (error) {
-    console.error("Error fetching videos con Axios:", error);
-    return [];
-  }
 };
 
 const Inicio = async () => {

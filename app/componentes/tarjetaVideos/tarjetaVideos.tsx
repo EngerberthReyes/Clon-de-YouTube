@@ -21,15 +21,21 @@ const TarjetasVideos = ({
   video: Video;
   variante?: "inicio" | "lateral";
 }) => {
-  const referenciaVideo = useRef<HTMLVideoElement>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const hoverRef = useRef(false);
+
   const [tiempoRestante, setTiempoRestante] = useState("");
   const [hoverActivo, setHoverActivo] = useState(false);
   const [videoFinalizado, setVideoFinalizado] = useState(false);
 
   const esLateral = variante === "lateral";
 
+  // Formatear segundos a HH:MM:SS o MM:SS
   const formatearTiempo = (segundosTotales: number) => {
-    if (isNaN(segundosTotales) || segundosTotales < 0) return "00:00";
+    if (!Number.isFinite(segundosTotales) || segundosTotales < 0)
+      return "00:00";
+
     const horas = Math.floor(segundosTotales / 3600);
     const minutos = Math.floor((segundosTotales % 3600) / 60);
     const segundos = Math.floor(segundosTotales % 60);
@@ -37,71 +43,120 @@ const TarjetasVideos = ({
     const mm = minutos.toString().padStart(2, "0");
     const ss = segundos.toString().padStart(2, "0");
 
-    if (horas > 0) {
-      const hh = horas.toString().padStart(2, "0");
-      return `${hh}:${mm}:${ss}`;
-    }
-    return `${mm}:${ss}`;
+    return horas > 0
+      ? `${horas.toString().padStart(2, "0")}:${mm}:${ss}`
+      : `${mm}:${ss}`;
   };
 
+  // Cancelar RAF si existe
+  const detenerRAF = () => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  };
+
+  // Actualizar temporizador en hover
+  const actualizarReloj = () => {
+    const videoEl = videoRef.current;
+
+    if (!videoEl || !hoverRef.current || videoFinalizado) {
+      detenerRAF();
+      return;
+    }
+
+    const restante = videoEl.duration - videoEl.currentTime;
+    setTiempoRestante(formatearTiempo(restante > 0 ? restante : 0));
+
+    rafRef.current = requestAnimationFrame(actualizarReloj);
+  };
+
+  // Limpiar RAF al desmontar
   useEffect(() => {
-    let idFotograma: number;
-    const actualizarReloj = () => {
-      if (referenciaVideo.current && hoverActivo && !videoFinalizado) {
-        const restante =
-          referenciaVideo.current.duration -
-          referenciaVideo.current.currentTime;
-        setTiempoRestante(formatearTiempo(restante > 0 ? restante : 0));
-        idFotograma = requestAnimationFrame(actualizarReloj);
-      }
-    };
-    if (hoverActivo && !videoFinalizado) {
-      idFotograma = requestAnimationFrame(actualizarReloj);
-    }
-    return () => cancelAnimationFrame(idFotograma);
-  }, [hoverActivo, videoFinalizado]);
+    return () => detenerRAF();
+  }, []);
 
-  const alEntrarMouse = () => {
-    setVideoFinalizado(false);
-    setHoverActivo(true);
-    referenciaVideo.current?.play().catch(() => {});
+  // Esperar a que el video tenga metadata
+  const esperarMetadata = (videoEl: HTMLVideoElement) => {
+    if (videoEl.readyState >= 1) return Promise.resolve();
+
+    return new Promise<void>((resolve) => {
+      const handler = () => {
+        videoEl.removeEventListener("loadedmetadata", handler);
+        resolve();
+      };
+      videoEl.addEventListener("loadedmetadata", handler);
+    });
   };
 
+  // Al pasar el mouse
+  const alEntrarMouse = async () => {
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+
+    hoverRef.current = true;
+    setHoverActivo(true);
+    setVideoFinalizado(false);
+
+    await esperarMetadata(videoEl);
+
+    try {
+      await videoEl.play();
+    } catch {
+      // autoplay bloqueado, ignoramos
+    }
+
+    rafRef.current = requestAnimationFrame(actualizarReloj);
+  };
+
+  // Reiniciar video
+  const resetearVideo = async () => {
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+
+    detenerRAF();
+    videoEl.pause();
+
+    await esperarMetadata(videoEl);
+    videoEl.currentTime = 0.5;
+  };
+
+  // Al salir el mouse
   const alSalirMouse = () => {
+    hoverRef.current = false;
     setHoverActivo(false);
     setVideoFinalizado(false);
     setTiempoRestante("");
-    if (referenciaVideo.current) {
-      referenciaVideo.current.pause();
-      referenciaVideo.current.currentTime = 0.5;
-    }
+    resetearVideo(); // No hace falta await, se ejecuta en background
   };
 
+  // Al terminar el video
   const alTerminarVideo = () => {
     setVideoFinalizado(true);
-    if (referenciaVideo.current) {
-      referenciaVideo.current.pause();
-      referenciaVideo.current.currentTime = 0.5;
-    }
+    resetearVideo();
   };
 
   const urlVideo = `/watch/${video.id}`;
 
   return (
     <section
-      className={`${cssInicio.tarjetaVideo} ${esLateral ? cssInicio.tarjetaLateral : ""}`}
+      className={`${cssInicio.tarjetaVideo} ${
+        esLateral ? cssInicio.tarjetaLateral : ""
+      }`}
       onMouseEnter={alEntrarMouse}
       onMouseLeave={alSalirMouse}
     >
       <Link href={urlVideo} className={cssInicio.contenedorImagen}>
         <video
-          ref={referenciaVideo}
+          ref={videoRef}
           src={`${video.src}#t=0.5`}
           className={cssInicio.imagen}
           muted
           playsInline
+          preload="metadata"
           onEnded={alTerminarVideo}
         />
+
         {hoverActivo && !videoFinalizado ? (
           <section className={cssInicio.temporizadorReversa}>
             {tiempoRestante || video.tiempo}
@@ -112,7 +167,9 @@ const TarjetasVideos = ({
       </Link>
 
       <section
-        className={`${cssInicio.info} ${esLateral ? cssInicio.infoLateral : ""}`}
+        className={`${cssInicio.info} ${
+          esLateral ? cssInicio.infoLateral : ""
+        }`}
       >
         {!esLateral && <section className={cssInicio.avatar} />}
 

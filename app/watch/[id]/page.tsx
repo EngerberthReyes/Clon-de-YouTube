@@ -1,6 +1,6 @@
 import cssWatch from "../../styles/watch.module.css";
 import TarjetasVideos from "../../componentes/tarjetaVideos/tarjetaVideos";
-import axios from "axios";
+import { obtenerVideos } from "../../api/video/video";
 
 interface Video {
   id: string;
@@ -31,11 +31,10 @@ export const generateMetadata = async ({
   };
 };
 
+// ❌ Eliminamos axios
 const obtenerSugeridos = async (): Promise<Video[]> => {
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-    const res = await axios.get(`${baseUrl}/api/videos`);
-    return res.data;
+    return await obtenerVideos(); // ← Llamada directa
   } catch (error) {
     console.error("Error al obtener sugeridos:", error);
     return [];
