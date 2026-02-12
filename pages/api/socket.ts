@@ -19,8 +19,8 @@ export default function SocketHandler(req: any, res: any) {
     res.socket.server.io = io;
 
     const directorioVideos = path.join(process.cwd(), "public", "videos");
-
-    const watcher = chokidar.watch(directorioVideos, {
+    const directorioImagenes = path.join(process.cwd(), "public", "imagenes");
+    const watcher = chokidar.watch([directorioVideos, directorioImagenes], {
       ignoreInitial: true,
       persistent: true,
     });

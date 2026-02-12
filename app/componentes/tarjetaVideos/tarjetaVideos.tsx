@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, useEffect } from "react";
 import cssInicio from "../../styles/inicio.module.css";
+import Image from "next/image";
 
 interface Video {
   id: string;
@@ -12,6 +13,7 @@ interface Video {
   canal: string;
   tiempoSubida: string;
   tiempo: string;
+  srcAvatar: string;
 }
 
 const TarjetasVideos = ({
@@ -89,6 +91,7 @@ const TarjetasVideos = ({
     if (!videoEl) return;
 
     hoverRef.current = true;
+    videoEl.controls = !esLateral;
     setHoverActivo(true);
     setVideoFinalizado(false);
 
@@ -112,6 +115,7 @@ const TarjetasVideos = ({
 
     await esperarMetadata(videoEl);
     videoEl.currentTime = 0.5;
+    videoEl.controls = false;
   };
 
   const alSalirMouse = () => {
@@ -127,7 +131,7 @@ const TarjetasVideos = ({
     resetearVideo();
   };
 
-  const urlVideo = `/watch/${video.id}`;
+  const urlVideo = `/watch/${video.id.replace(/\.[^/.]+$/, "")}`;
 
   return (
     <section
@@ -154,13 +158,20 @@ const TarjetasVideos = ({
           <section className={cssInicio.duracionFija}>{video.tiempo}</section>
         )}
       </Link>
-
       <section
         className={`${cssInicio.info} ${
           esLateral ? cssInicio.infoLateral : ""
         }`}
       >
-        {!esLateral && <section className={cssInicio.avatar} />}
+        {!esLateral && (
+          <Image
+            src={video?.srcAvatar}
+            alt="Avatar"
+            width={1}
+            height={1}
+            className={cssInicio.avatar}
+          />
+        )}
 
         <section className={cssInicio.textos}>
           <Link href={urlVideo} className={cssInicio.enlaceTitulo}>

@@ -4,59 +4,106 @@ import ffmpeg from "fluent-ffmpeg";
 import { promisify } from "util";
 
 const ffprobeAsync = promisify(ffmpeg.ffprobe);
-const EXTENSIONES = [".mp4", ".webm", ".mov", ".mkv"];
 
-function esVideo(nombre: string) {
-  return EXTENSIONES.includes(path.extname(nombre).toLowerCase());
+const extVideos = [".mp4", ".webm", ".mov", ".mkv"];
+const extImagenes = [".jpg", ".jpeg", ".png", ".webp"];
+
+function limpiarTitulo(nombre: string) {
+  return nombre
+    .replace(/\.[^/.]+$/, "")
+    .replaceAll("-", " ")
+    .replaceAll("_", " ");
 }
 
-export async function obtenerVideos() {
-  const directorio = path.join(process.cwd(), "public", "videos");
+const obtenerDuracion = async (ruta: string) => {
+  try {
+    const metadata: any = await ffprobeAsync(ruta);
+    const segundos = metadata.format.duration || 0;
+    const min = Math.floor(segundos / 60)
+      .toString()
+      .padStart(2, "0");
+    const seg = Math.floor(segundos % 60)
+      .toString()
+      .padStart(2, "0");
+    return `${min}:${seg}`;
+  } catch {
+    return "00:00";
+  }
+};
+export const obtenerVideoPorId = async (id: string) => {
+  const directorioVideos = path.join(process.cwd(), "public", "videos");
+  const directorioImagenes = path.join(process.cwd(), "public", "imagenes");
 
   try {
-    // 1. Verificar si la carpeta existe. Si no, la crea para evitar errores.
-    try {
-      await fs.access(directorio);
-    } catch {
-      await fs.mkdir(directorio, { recursive: true });
-      return [];
-    }
+    const archivos = await fs.readdir(directorioVideos);
+    const imagenes = await fs.readdir(directorioImagenes);
 
-    const archivos = await fs.readdir(directorio);
-    const listaFiltrada = archivos.filter(esVideo);
+    const archivoReal = archivos.find(
+      (f) => f.replace(/\.[^/.]+$/, "") === decodeURIComponent(id),
+    );
+
+    if (!archivoReal) throw new Error("Archivo no encontrado");
+
+    const rutaAbsoluta = path.join(directorioVideos, archivoReal);
+    const duracion = await obtenerDuracion(rutaAbsoluta);
+
+    return {
+      id: archivoReal,
+      src: `/videos/${encodeURIComponent(archivoReal)}`,
+      titulo: limpiarTitulo(archivoReal),
+      tiempo: duracion,
+      canal: "Mi Canal",
+      srcAvatar:
+        imagenes.length > 0
+          ? `/imagenes/${encodeURIComponent(imagenes[0])}`
+          : "/imagenes/default.png",
+    };
+  } catch (err) {
+    return {
+      id,
+      src: null,
+      titulo: "No encontrado",
+      tiempo: "00:00",
+      canal: "Este canal no existe",
+    };
+  }
+};
+
+export const obtenerVideos = async () => {
+  const directorioVideos = path.join(process.cwd(), "public", "videos");
+  const directorioImagenes = path.join(process.cwd(), "public", "imagenes");
+
+  try {
+    await fs.mkdir(directorioVideos, { recursive: true });
+    await fs.mkdir(directorioImagenes, { recursive: true });
+
+    const todosLosArchivos = await fs.readdir(directorioVideos);
+    const todasLasImagenes = await fs.readdir(directorioImagenes);
+
+    const listaVideos = todosLosArchivos.filter((f) =>
+      extVideos.includes(path.extname(f).toLowerCase()),
+    );
+    const listaImagenes = todasLasImagenes.filter((f) =>
+      extImagenes.includes(path.extname(f).toLowerCase()),
+    );
 
     return Promise.all(
-      listaFiltrada.map(async (archivo) => {
-        const ruta = path.join(directorio, archivo);
-        let duracion = "00:00";
-
-        try {
-          // Intenta obtener duración, si falla (por no tener ffmpeg), sigue adelante
-          const metadata: any = await ffprobeAsync(ruta);
-          const segundos = metadata.format.duration || 0;
-          const min = Math.floor(segundos / 60)
-            .toString()
-            .padStart(2, "0");
-          const seg = Math.floor(segundos % 60)
-            .toString()
-            .padStart(2, "0");
-          duracion = `${min}:${seg}`;
-        } catch (err) {
-          // Error silencioso para que el servidor NO de "Server Error"
-          duracion = "00:00";
-        }
+      listaVideos.map(async (archivo, indice) => {
+        const rutaVideo = path.join(directorioVideos, archivo);
+        const duracion = await obtenerDuracion(rutaVideo);
 
         return {
           id: archivo,
-          src: `/videos/${archivo}`,
-          titulo: archivo
-            .replace(/\.[^/.]+$/, "")
-            .replaceAll("-", " ")
-            .replaceAll("_", " "),
+          src: `/videos/${encodeURIComponent(archivo)}`,
+          titulo: limpiarTitulo(archivo),
           vistas: "0 vistas",
           canal: "Mi Canal",
           tiempoSubida: "Recién subido",
           tiempo: duracion,
+          srcAvatar:
+            listaImagenes.length > 0
+              ? `/imagenes/${encodeURIComponent(listaImagenes[indice % listaImagenes.length])}`
+              : "/imagenes/default.png",
         };
       }),
     );
@@ -64,4 +111,4 @@ export async function obtenerVideos() {
     console.error("Error crítico en obtenerVideos:", error);
     return [];
   }
-}
+};
