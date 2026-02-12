@@ -191,21 +191,21 @@
 @media (min-width: 600px) {
   .tarjetaVideo {
     flex: 1 1 calc(50% - 16px);
-    max-width: calc(50% - 16px);
+    max-width: calc(51% - 16px);
   }
 }
 
 @media (min-width: 1024px) {
   .tarjetaVideo {
     flex: 1 1 calc(33.33% - 16px);
-    max-width: calc(33.33% - 16px);
+    max-width: calc(34.33% - 16px);
   }
 }
 
 @media (min-width: 1400px) {
   .tarjetaVideo {
     flex: 1 1 calc(25% - 16px);
-    max-width: calc(25% - 16px);
+    max-width: calc(26% - 16px);
   }
 }
 
