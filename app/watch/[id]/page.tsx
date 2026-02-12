@@ -1,63 +1,26 @@
 import cssWatch from "../../styles/watch.module.css";
 import TarjetasVideos from "../../componentes/tarjetaVideos/tarjetaVideos";
 import { obtenerVideos } from "@/libreria/videos";
-
-interface Video {
-  id: string;
-  src: string;
-  titulo: string;
-  vistas: string;
-  canal: string;
-  tiempoSubida: string;
-  tiempo: string;
-}
-
-export const generateMetadata = async ({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) => {
-  const { id } = await params;
-  const videoId = decodeURIComponent(id);
-
-  const tituloLimpio = videoId
-    .replace(/\.[^/.]+$/, "")
-    .replaceAll("-", " ")
-    .replaceAll("_", " ");
-
-  return {
-    title: `${tituloLimpio} - YouTube`,
-    description: `Viendo ${tituloLimpio} en el YouTube Clon`,
-  };
-};
-
-const obtenerSugeridos = async (): Promise<Video[]> => {
-  try {
-    return await obtenerVideos();
-  } catch (error) {
-    console.error("Error al obtener sugeridos:", error);
-    return [];
-  }
-};
+import Reproductor from "../../componentes/reproductor/reproductor";
 
 const VerVideo = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
   const videoId = decodeURIComponent(id);
   const videoSrc = `/videos/${videoId}`;
 
-  const videosSugeridos = await obtenerSugeridos();
+  const videosSugeridos = await obtenerVideos();
+
+  const indexActual = videosSugeridos.findIndex((v) => v.id === videoId);
+  const siguienteVideo = videosSugeridos[indexActual + 1] || videosSugeridos[0];
 
   return (
     <main className={cssWatch.partePrincipalVideo}>
       <section className={cssWatch.video}>
         <section className={cssWatch.columnaPrincipal}>
           <section className={cssWatch.contenedorReproductor}>
-            <video
-              key={videoId}
+            <Reproductor
               src={videoSrc}
-              loop
-              playsInline
-              controls
+              siguienteId={siguienteVideo?.id}
               className={cssWatch.reproductor}
             />
           </section>
