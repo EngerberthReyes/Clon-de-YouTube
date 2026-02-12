@@ -18,16 +18,19 @@ const Reproductor = ({ src, siguienteId, className }: ReproductorProps) => {
   };
 
   return (
-    <video
-      autoPlay
-      controls
-      playsInline
-      className={className}
-      onEnded={alTerminar}
-      key={src}
-    >
-      <source src={src} />
-    </video>
+    <div className={className}>
+      <video
+        autoPlay
+        controls
+        playsInline
+        style={{ width: "100%", display: "block", borderRadius: "8px" }}
+        onEnded={alTerminar}
+        key={src}
+      >
+        <source src={src} type="video/mp4" />
+        Tu navegador no soporta el elemento de video.
+      </video>
+    </div>
   );
 };
 
