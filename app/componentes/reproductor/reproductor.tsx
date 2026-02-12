@@ -19,14 +19,14 @@ const Reproductor = ({ src, siguienteId, className }: ReproductorProps) => {
   };
 
   return (
-    <section className={cssWatch.reproductor}>
+    <section className={className}>
       <video
         autoPlay
         controls
         playsInline
-        className={cssWatch.reproductor}
         onEnded={alTerminar}
         key={src}
+        className={className}
       >
         <source src={src} type="video/mp4" />
         Tu navegador no soporta el elemento de video.
