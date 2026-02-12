@@ -37,8 +37,7 @@ const Reproductor = ({ src, siguienteId, className }: ReproductorProps) => {
   if (estaBuscando) {
     return (
       <section className={`${className} ${cssWatch.cargandoYError}`}>
-        <section className={cssWatch.cargandoYError}></section>
-        <p>Buscando Video...</p>
+        <p>Cargando Video...</p>
       </section>
     );
   }
@@ -60,14 +59,7 @@ const Reproductor = ({ src, siguienteId, className }: ReproductorProps) => {
   }
 
   return (
-    <section className={cssWatch.cargandoYError}>
-      {cargando && (
-        <section className={cssWatch.cargandoYError}>
-          <section className={cssWatch.cargandoYError}></section>
-          <p>Cargando video...</p>
-        </section>
-      )}
-
+    <>
       <video
         autoPlay
         controls
@@ -84,7 +76,7 @@ const Reproductor = ({ src, siguienteId, className }: ReproductorProps) => {
         {src && <source src={src} />}
         Tu Navegador No Soporta El Elemento de Video.
       </video>
-    </section>
+    </>
   );
 };
 
