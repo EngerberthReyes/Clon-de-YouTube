@@ -14,6 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  title: "Clon de YouTube",
+  description: "Clon de YouTube creado con Next.js",
   icons: {
     icon: "/youtube-icono.ico",
   },

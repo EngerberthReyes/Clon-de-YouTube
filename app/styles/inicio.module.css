@@ -116,10 +116,6 @@
   transition: transform 0.2s ease;
 }
 
-.tarjetaVideo:hover .imagen {
-  transform: scale(1.03);
-}
-
 .info {
   display: flex;
   margin-top: 12px;

@@ -1,14 +1,42 @@
-import cssInicio from "./styles/inicio.module.css";
+"use client";
+
 import TarjetasVideos from "./componentes/tarjetaVideos/tarjetaVideos";
-import { obtenerVideos } from "./api/video/video";
+import cssInicio from "./styles/inicio.module.css";
+import { useEffect, useState, useRef } from "react";
+import { io } from "socket.io-client";
 
-export const metadata = {
-  title: "Clon de YouTube",
-  description: "Clon de YouTube creado con Next.js",
-};
+let socket: any;
 
-const Inicio = async () => {
-  const videos = await obtenerVideos();
+const Inicio = () => {
+  const [videos, setVideos] = useState<any[]>([]);
+  const [conectado, setConectado] = useState(false);
+  const referenciaSocket = useRef<any>(null);
+
+  useEffect(() => {
+    const conectarSocket = async () => {
+      await fetch("/api/socket");
+
+      if (!referenciaSocket.current) {
+        referenciaSocket.current = io({
+          path: "/api/socket/io",
+        });
+
+        referenciaSocket.current.on("connect", () => {
+          setConectado(true);
+        });
+
+        referenciaSocket.current.on("lista-videos", (datos: any[]) => {
+          setVideos(datos);
+        });
+      }
+    };
+
+    conectarSocket();
+
+    return () => {
+      if (referenciaSocket.current) referenciaSocket.current.disconnect();
+    };
+  }, []);
 
   return (
     <section>

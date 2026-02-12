@@ -1,6 +1,6 @@
 import cssWatch from "../../styles/watch.module.css";
 import TarjetasVideos from "../../componentes/tarjetaVideos/tarjetaVideos";
-import { obtenerVideos } from "../../api/video/video";
+import { obtenerVideos } from "@/libreria/videos";
 
 interface Video {
   id: string;
@@ -31,10 +31,9 @@ export const generateMetadata = async ({
   };
 };
 
-// ❌ Eliminamos axios
 const obtenerSugeridos = async (): Promise<Video[]> => {
   try {
-    return await obtenerVideos(); // ← Llamada directa
+    return await obtenerVideos();
   } catch (error) {
     console.error("Error al obtener sugeridos:", error);
     return [];
@@ -54,9 +53,11 @@ const VerVideo = async ({ params }: { params: Promise<{ id: string }> }) => {
         <section className={cssWatch.columnaPrincipal}>
           <section className={cssWatch.contenedorReproductor}>
             <video
+              key={videoId}
               src={videoSrc}
+              loop
+              playsInline
               controls
-              autoPlay
               className={cssWatch.reproductor}
             />
           </section>
@@ -77,6 +78,7 @@ const VerVideo = async ({ params }: { params: Promise<{ id: string }> }) => {
             <button className={cssWatch.btnSuscribir}>Suscribirse</button>
           </section>
         </section>
+
         <aside className={cssWatch.columnaLateral}>
           <section className={cssWatch.listaSugeridos}>
             {videosSugeridos

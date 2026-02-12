@@ -31,7 +31,6 @@ const TarjetasVideos = ({
 
   const esLateral = variante === "lateral";
 
-  // Formatear segundos a HH:MM:SS o MM:SS
   const formatearTiempo = (segundosTotales: number) => {
     if (!Number.isFinite(segundosTotales) || segundosTotales < 0)
       return "00:00";
@@ -48,7 +47,6 @@ const TarjetasVideos = ({
       : `${mm}:${ss}`;
   };
 
-  // Cancelar RAF si existe
   const detenerRAF = () => {
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
@@ -56,7 +54,6 @@ const TarjetasVideos = ({
     }
   };
 
-  // Actualizar temporizador en hover
   const actualizarReloj = () => {
     const videoEl = videoRef.current;
 
@@ -71,25 +68,22 @@ const TarjetasVideos = ({
     rafRef.current = requestAnimationFrame(actualizarReloj);
   };
 
-  // Limpiar RAF al desmontar
   useEffect(() => {
     return () => detenerRAF();
   }, []);
 
-  // Esperar a que el video tenga metadata
   const esperarMetadata = (videoEl: HTMLVideoElement) => {
     if (videoEl.readyState >= 1) return Promise.resolve();
 
     return new Promise<void>((resolve) => {
-      const handler = () => {
-        videoEl.removeEventListener("loadedmetadata", handler);
+      const manejador = () => {
+        videoEl.removeEventListener("loadedmetadata", manejador);
         resolve();
       };
-      videoEl.addEventListener("loadedmetadata", handler);
+      videoEl.addEventListener("loadedmetadata", manejador);
     });
   };
 
-  // Al pasar el mouse
   const alEntrarMouse = async () => {
     const videoEl = videoRef.current;
     if (!videoEl) return;
@@ -103,13 +97,12 @@ const TarjetasVideos = ({
     try {
       await videoEl.play();
     } catch {
-      // autoplay bloqueado, ignoramos
+      // Autoplay bloqueado
     }
 
     rafRef.current = requestAnimationFrame(actualizarReloj);
   };
 
-  // Reiniciar video
   const resetearVideo = async () => {
     const videoEl = videoRef.current;
     if (!videoEl) return;
@@ -121,16 +114,14 @@ const TarjetasVideos = ({
     videoEl.currentTime = 0.5;
   };
 
-  // Al salir el mouse
   const alSalirMouse = () => {
     hoverRef.current = false;
     setHoverActivo(false);
     setVideoFinalizado(false);
     setTiempoRestante("");
-    resetearVideo(); // No hace falta await, se ejecuta en background
+    resetearVideo();
   };
 
-  // Al terminar el video
   const alTerminarVideo = () => {
     setVideoFinalizado(true);
     resetearVideo();
@@ -152,8 +143,6 @@ const TarjetasVideos = ({
           src={`${video.src}#t=0.5`}
           className={cssInicio.imagen}
           muted
-          playsInline
-          preload="metadata"
           onEnded={alTerminarVideo}
         />
 
