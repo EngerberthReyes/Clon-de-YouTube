@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import cssWatch from "../../styles/watch.module.css";
 
 interface ReproductorProps {
   src: string;
@@ -18,19 +19,19 @@ const Reproductor = ({ src, siguienteId, className }: ReproductorProps) => {
   };
 
   return (
-    <div className={className}>
+    <section className={cssWatch.reproductor}>
       <video
         autoPlay
         controls
         playsInline
-        style={{ width: "100%", display: "block", borderRadius: "8px" }}
+        className={cssWatch.reproductor}
         onEnded={alTerminar}
         key={src}
       >
         <source src={src} type="video/mp4" />
         Tu navegador no soporta el elemento de video.
       </video>
-    </div>
+    </section>
   );
 };
 
