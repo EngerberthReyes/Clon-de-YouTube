@@ -151,7 +151,9 @@
   margin-bottom: 20px;
   position: relative;
   border-radius: 12px;
+  transition: background-color 0.5s ease;
 }
+
 .tarjetaVideo:hover {
   background-color: #ffffff0d;
 }
@@ -235,7 +237,7 @@
   padding: 1rem;
   margin-bottom: 8px;
   border-radius: 12px;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.5s ease;
   width: 100%;
   position: relative;
 }
@@ -316,8 +318,8 @@
 
 @media (max-width: 1014px) and (min-width: 651px) {
   .flexVideos {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     gap: 16px;
     padding: 20px;
   }
@@ -329,7 +331,7 @@
   .tarjetaVideo {
     flex-direction: column;
     flex: none;
-    width: 100%;
+    flex-basis: calc(50% - 8px);
     margin-bottom: 0;
     padding: 1rem;
   }
@@ -343,6 +345,14 @@
     padding: 16px;
   }
 
+  .tituloYoutube {
+    display: none;
+  }
+
+  .botonIniciarSesion {
+    padding: 0px 16px;
+  }
+
   .tarjetaVideo {
     flex-direction: column;
     flex: none;
@@ -353,8 +363,8 @@
 
 @media (min-width: 1015px) {
   .flexVideos {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     gap: 16px;
     padding: 20px;
   }
@@ -362,7 +372,7 @@
   .tarjetaVideo {
     flex-direction: column;
     flex: none;
-    width: 100%;
+    flex-basis: calc(25% - 12px);
     margin-bottom: 0;
     padding: 1rem;
   }
