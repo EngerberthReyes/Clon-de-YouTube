@@ -77,6 +77,7 @@ const TarjetasVideos = ({
     if (videoRef.current) {
       videoRef.current.currentTime = 0.5;
       videoRef.current.pause();
+      videoRef.current.controls = false;
       setVideoFinalizado(false);
       setTiempoRestante("");
       setHoverActivo(false);
