@@ -313,10 +313,7 @@
     padding: 0;
     gap: 8px;
     background: transparent;
-  }
-
-  .tarjetaLateral:hover {
-    background: transparent;
+    padding: 1rem;
   }
 
   .tarjetaLateral .contenedorImagen {
