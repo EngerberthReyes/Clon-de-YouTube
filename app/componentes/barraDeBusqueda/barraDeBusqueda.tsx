@@ -33,10 +33,13 @@ const BarraDeBusqueda = () => {
           <span>🎤</span>
         </button>
       </nav>
-
-      <section className={cssInicio.botonIniciarSesion}>
-        <button className={cssInicio.btnCisne}>Iniciar Sesión</button>
-      </section>
+      <Link href={"/"}>
+        <section className={cssInicio.botonIniciarSesion}>
+          <button className={cssInicio.textoInicialSesion}>
+            Iniciar Sesión
+          </button>
+        </section>
+      </Link>
     </header>
   );
 };

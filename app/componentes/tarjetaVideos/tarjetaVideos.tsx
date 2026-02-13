@@ -73,7 +73,6 @@ const TarjetasVideos = ({
     rafRef.current = requestAnimationFrame(actualizarCronometro);
   };
 
-  // Reemplaza la función reiniciarVideo existente con esta:
   const reiniciarVideo = () => {
     if (videoRef.current) {
       videoRef.current.currentTime = 0.5;
@@ -93,10 +92,12 @@ const TarjetasVideos = ({
     setVideoFinalizado(false);
     try {
       await el.play();
+      if (!esLateral) {
+        el.controls = true;
+      }
+      el.currentTime = 0;
       rafRef.current = requestAnimationFrame(actualizarCronometro);
-    } catch {
-      /* Autoplay block */
-    }
+    } catch {}
   };
 
   const alSalirMouse = () => {
@@ -105,6 +106,7 @@ const TarjetasVideos = ({
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     if (videoRef.current) {
       videoRef.current.pause();
+      videoRef.current.controls = false;
       videoRef.current.currentTime = 0.5;
     }
     setTiempoRestante("");
@@ -125,7 +127,7 @@ const TarjetasVideos = ({
           className={cssInicio.imagen}
           muted
           playsInline
-          onEnded={reiniciarVideo} // ✅ CAMBIADO: Reinicia en lugar de solo setear estado
+          onEnded={reiniciarVideo}
         />
         <section
           className={

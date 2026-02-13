@@ -37,7 +37,7 @@ const Reproductor = ({ src, siguienteId, className }: ReproductorProps) => {
   if (estaBuscando) {
     return (
       <section className={`${className} ${cssWatch.cargandoYError}`}>
-        <p>Cargando Video...</p>
+        <p className={cssWatch.textoAdvertencias}>Cargando Video...</p>
       </section>
     );
   }
@@ -46,7 +46,7 @@ const Reproductor = ({ src, siguienteId, className }: ReproductorProps) => {
     return (
       <section className={`${className} ${cssWatch.cargandoYError}`}>
         <section className={cssWatch.volverAInicio}>
-          <h2>Video No Encontrado.</h2>
+          <p className={cssWatch.textoAdvertencias}>Video No Encontrado.</p>
           <button
             onClick={() => router.push("/")}
             className={cssWatch.botonVolver}

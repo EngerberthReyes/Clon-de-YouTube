@@ -56,7 +56,7 @@ export const obtenerVideoPorId = async (id: string) => {
 
     return {
       id: archivoReal,
-      idParaVisitas: indiceReal.toString(), // <--- Atributo añadido aquí
+      idParaVisitas: indiceReal.toString(),
       src: `/videos/${encodeURIComponent(archivoReal)}`,
       titulo: limpiarTitulo(archivoReal),
       tiempo: duracion,
