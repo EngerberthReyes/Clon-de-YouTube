@@ -27,7 +27,6 @@ const TarjetasVideos = ({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const rafRef = useRef<number | null>(null);
   const hoverRef = useRef(false);
-
   const [tiempoRestante, setTiempoRestante] = useState("");
   const [hoverActivo, setHoverActivo] = useState(false);
   const [videoFinalizado, setVideoFinalizado] = useState(false);
@@ -121,7 +120,14 @@ const TarjetasVideos = ({
       onMouseEnter={alEntrarMouse}
       onMouseLeave={alSalirMouse}
     >
-      <Link href={urlVideo} className={cssInicio.contenedorImagen}>
+      <Link
+        className={
+          !esLateral ? cssInicio.overlayVideo : cssInicio.overlayVideoMostrar
+        }
+        href={urlVideo}
+        aria-label={`Ver ${video.titulo}`}
+      />
+      <section className={cssInicio.contenedorImagen}>
         <video
           ref={videoRef}
           src={`${video.src}#t=0.5`}
@@ -130,6 +136,7 @@ const TarjetasVideos = ({
           playsInline
           onEnded={reiniciarVideo}
         />
+
         <section
           className={
             hoverActivo && !videoFinalizado
@@ -141,7 +148,7 @@ const TarjetasVideos = ({
             ? tiempoRestante || video.tiempo
             : video.tiempo}
         </section>
-      </Link>
+      </section>
 
       <section className={cssInicio.info}>
         {!esLateral && (

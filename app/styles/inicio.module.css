@@ -6,6 +6,27 @@
   justify-content: flex-start;
 }
 
+.overlayVideo {
+  position: absolute;
+  inset: 0 0 9.5rem 0;
+  z-index: 2;
+  pointer-events: auto;
+  background: transparent;
+}
+
+.overlayVideoMostrar {
+  position: absolute;
+  z-index: 2;
+  pointer-events: auto;
+  background: transparent;
+  inset: 0;
+}
+
+.contenedorImagen {
+  position: relative;
+  overflow: hidden;
+}
+
 .botonIniciarSesion {
   display: flex;
   align-items: center;
@@ -153,6 +174,7 @@
   gap: 12px;
   cursor: pointer;
   margin-bottom: 20px;
+  position: relative;
 }
 
 .contenedorImagen {
@@ -236,6 +258,7 @@
   border-radius: 12px;
   transition: background-color 0.2s ease;
   width: 100%;
+  position: relative;
 }
 
 .tarjetaLateral:hover {
