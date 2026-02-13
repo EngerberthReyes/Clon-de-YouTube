@@ -5,8 +5,6 @@ import cssInicio from "./styles/inicio.module.css";
 import { useEffect, useState, useRef } from "react";
 import { io } from "socket.io-client";
 
-let socket: any;
-
 const Inicio = () => {
   const [videos, setVideos] = useState<any[]>([]);
   const [conectado, setConectado] = useState(false);
