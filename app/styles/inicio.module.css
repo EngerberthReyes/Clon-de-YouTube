@@ -153,7 +153,7 @@
   border-radius: 12px;
 }
 .tarjetaVideo:hover {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: #ffffff0d;
 }
 
 .contenedorImagen {
@@ -219,8 +219,8 @@
   position: absolute;
   bottom: 8px;
   right: 8px;
-  background-color: rgba(0, 0, 0, 0.8);
-  color: #eee;
+  background-color: #000000cc;
+  color: #eeeeee;
   padding: 3px 6px;
   border-radius: 4px;
   font-size: 12px;
@@ -241,7 +241,7 @@
 }
 
 .tarjetaLateral:hover {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: #ffffff0d;
 }
 
 .tarjetaLateral .contenedorImagen {
@@ -284,9 +284,9 @@
 .tarjetaLateral .canal,
 .tarjetaLateral .metadatos {
   font-size: 0.8rem;
-  color: #aaa;
+  color: #aaaaaa;
 }
-/* ELIMINAR estos media queries viejos que conflictan: */
+
 @media (max-width: 1014px) {
   .tarjetaLateral {
     flex-direction: column;
