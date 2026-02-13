@@ -141,32 +141,6 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 650px) {
-  .inputBusqueda {
-    display: none;
-  }
-
-  .contenedorInput {
-    border: none;
-    background: transparent;
-    flex: none;
-    margin-left: 0;
-  }
-
-  .seccionBusqueda {
-    background-color: transparent;
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-  }
-
-  .seccionFueraBusqueda {
-    justify-content: flex-end;
-    flex: 1;
-  }
-}
-
 .tarjetaVideo {
   display: flex;
   flex-direction: column;
@@ -316,6 +290,11 @@
     padding: 1rem;
   }
 
+  .seccionFueraBusqueda {
+    justify-content: flex-end;
+    flex: 1;
+  }
+
   .tarjetaLateral .contenedorImagen {
     width: 100%;
     height: auto;
@@ -324,15 +303,43 @@
   }
 }
 
+@media (max-width: 1064px) {
+  .seccionFueraBusqueda {
+    justify-content: flex-end;
+    flex: 1;
+  }
+}
+
 @media (min-width: 1014px) {
   .tarjetaLateral {
     flex-direction: row;
-    gap: 12px;
+    gap: 8px;
   }
 
   .tarjetaLateral .contenedorImagen {
     flex: 0 0 168px;
     height: 94px;
+  }
+}
+
+@media (max-width: 650px) {
+  .inputBusqueda {
+    display: none;
+  }
+
+  .contenedorInput {
+    border: none;
+    background: transparent;
+    flex: none;
+    margin-left: 0;
+  }
+
+  .seccionBusqueda {
+    background-color: transparent;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    padding: 0;
   }
 }
 
