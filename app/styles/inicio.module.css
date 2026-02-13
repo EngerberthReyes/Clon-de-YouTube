@@ -144,11 +144,16 @@
 .tarjetaVideo {
   display: flex;
   flex-direction: column;
-  flex: 1 1 100px;
-  gap: 12px;
+  flex: 0 0 458px;
+  gap: 8px;
+  padding: 1rem;
   cursor: pointer;
   margin-bottom: 20px;
   position: relative;
+  border-radius: 12px;
+}
+.tarjetaVideo:hover {
+  background-color: rgba(255, 255, 255, 0.05);
 }
 
 .contenedorImagen {
@@ -281,18 +286,12 @@
   font-size: 0.8rem;
   color: #aaa;
 }
+/* ELIMINAR estos media queries viejos que conflictan: */
 @media (max-width: 1014px) {
   .tarjetaLateral {
     flex-direction: column;
-    padding: 0;
-    gap: 8px;
-    background: transparent;
     padding: 1rem;
-  }
-
-  .seccionFueraBusqueda {
-    justify-content: flex-end;
-    flex: 1;
+    gap: 12px;
   }
 
   .tarjetaLateral .contenedorImagen {
@@ -300,13 +299,6 @@
     height: auto;
     aspect-ratio: 16 / 9;
     flex: none;
-  }
-}
-
-@media (max-width: 1064px) {
-  .seccionFueraBusqueda {
-    justify-content: flex-end;
-    flex: 1;
   }
 }
 
@@ -322,30 +314,52 @@
   }
 }
 
-@media (max-width: 650px) {
-  .inputBusqueda {
-    display: none;
+@media (max-width: 1014px) and (min-width: 651px) {
+  .flexVideos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    padding: 20px;
   }
 
-  .contenedorInput {
-    border: none;
-    background: transparent;
+  .tarjetaVideo {
+    flex-direction: column;
     flex: none;
-    margin-left: 0;
-  }
-
-  .seccionBusqueda {
-    background-color: transparent;
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    padding: 0;
+    width: 100%;
+    margin-bottom: 0;
+    padding: 1rem;
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 650px) {
+  .flexVideos {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+  }
+
   .tarjetaVideo {
-    flex: 1 1 100%;
-    max-width: 100%;
+    flex-direction: column;
+    flex: none;
+    width: 100%;
+    padding: 1rem;
+  }
+}
+
+@media (min-width: 1015px) {
+  .flexVideos {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .tarjetaVideo {
+    flex-direction: column;
+    flex: none;
+    width: 100%;
+    margin-bottom: 0;
+    padding: 1rem;
   }
 }

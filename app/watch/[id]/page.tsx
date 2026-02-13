@@ -94,6 +94,17 @@ const VerVideo = ({ params }: { params: Promise<{ id: string }> }) => {
     (v) => v.id.replace(/\.[^/.]+$/, "") === videoIdUrl,
   );
   const siguienteVideo = videosSugeridos[indexActual + 1] || videosSugeridos[0];
+
+  useEffect(() => {
+    if (videoActual && !cargandoInicial) {
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "smooth",
+      });
+    }
+  }, [videoActual]);
+
   const srcFinal = cargandoInicial
     ? undefined
     : videoActual

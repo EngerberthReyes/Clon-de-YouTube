@@ -112,15 +112,24 @@ const TarjetasVideos = ({
     setTiempoRestante("");
   };
 
+  const irArriba = () => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "smooth",
+    });
+  };
+
   const urlVideo = `/watch/${video.id.replace(/\.[^/.]+$/, "")}`;
 
   return (
     <section
-      className={`${cssInicio.tarjetaVideo} ${esLateral ? cssInicio.tarjetaLateral : ""}`}
+      className={`${!esLateral ? cssInicio.tarjetaVideo : ""} ${esLateral ? cssInicio.tarjetaLateral : ""}`}
       onMouseEnter={alEntrarMouse}
       onMouseLeave={alSalirMouse}
     >
       <Link
+        onClick={(e) => (!esLateral ? "" : irArriba)}
         className={
           !esLateral ? cssInicio.overlayVideo : cssInicio.overlayVideoMostrar
         }

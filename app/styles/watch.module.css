@@ -113,33 +113,99 @@
 .botonVolver:hover {
   background-color: #eeeeee;
   color: #000000;
-}
-
-.listaSugeridos {
+} /* BASE - Desktop row layout */
+.tarjetaLateral {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  gap: 12px;
+  padding: 1rem;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  transition: background-color 0.2s ease;
+  width: 100%;
+  position: relative;
 }
 
 .video {
   flex-direction: row;
 }
+/* BASE - Desktop sidebar */
+.tarjetaLateral {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  padding: 1rem;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  transition: background-color 0.2s ease;
+  width: 100%;
+  position: relative;
+}
 
-@media (max-width: 1014px) {
+.tarjetaLateral .contenedorImagen {
+  flex: 0 0 168px;
+  height: 94px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* TABLET - Grid 2 columnas (1014px a 650px) */
+@media (max-width: 1014px) and (min-width: 651px) {
   .listaSugeridos {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* 2 columnas */
     gap: 8px;
+    padding: 20px;
   }
+
+  .tarjetaLateral {
+    flex-direction: row;
+    width: 100%;
+    margin-bottom: 0;
+    padding: 12px;
+  }
+
+  .tarjetaLateral .contenedorImagen {
+    flex: 0 0 120px;
+    height: 68px;
+  }
+
   .video {
     flex-direction: column;
   }
 }
 
-@media (max-width: 622) {
+/* MÓVIL PEQUEÑO - 1 columna (menos de 650px) */
+@media (max-width: 650px) {
   .listaSugeridos {
+    display: flex;
     flex-direction: column;
     gap: 8px;
+    padding: 16px;
   }
+
+  .tarjetaLateral {
+    flex-direction: column;
+    padding: 16px;
+    gap: 8px;
+  }
+
+  .tarjetaLateral .contenedorImagen {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    flex: none;
+  }
+
   .video {
+    flex-direction: column;
+  }
+}
+
+/* DESKTOP - Sidebar vertical */
+@media (min-width: 1015px) {
+  .listaSugeridos {
+    display: flex;
     flex-direction: column;
   }
 }
