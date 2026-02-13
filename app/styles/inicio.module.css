@@ -322,6 +322,10 @@
     padding: 20px;
   }
 
+  .botonIniciarSesion {
+    padding: 0px 16px;
+  }
+
   .tarjetaVideo {
     flex-direction: column;
     flex: none;
