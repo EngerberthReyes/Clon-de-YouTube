@@ -9,7 +9,7 @@ export const config = {
   },
 };
 
-export default function SocketHandler(req: any, res: any) {
+const Socket = (req: any, res: any) => {
   if (!res.socket.server.io) {
     const io = new Server(res.socket.server, {
       path: "/api/socket/io",
@@ -38,4 +38,6 @@ export default function SocketHandler(req: any, res: any) {
   }
 
   res.end();
-}
+};
+
+export default Socket;
