@@ -56,9 +56,14 @@ const TarjetasVideos = ({
   }, [actualizarDatosDesdeLocal]);
 
   const formatearTiempo = (segundos: number) => {
-    const min = Math.floor(segundos / 60);
-    const seg = Math.floor(segundos % 60);
-    return `${min}:${seg.toString().padStart(2, "0")}`;
+    const horas = Math.floor(segundos / 3600);
+    const minutos = Math.floor((segundos % 3600) / 60);
+    const secs = Math.floor(segundos % 60);
+
+    if (horas > 0) {
+      return `${horas.toString().padStart(2, "0")}:${minutos.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+    }
+    return `${minutos.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
   const actualizarCronometro = () => {
@@ -66,6 +71,18 @@ const TarjetasVideos = ({
     const rest = videoRef.current.duration - videoRef.current.currentTime;
     setTiempoRestante(formatearTiempo(rest > 0 ? rest : 0));
     rafRef.current = requestAnimationFrame(actualizarCronometro);
+  };
+
+  // Reemplaza la función reiniciarVideo existente con esta:
+  const reiniciarVideo = () => {
+    if (videoRef.current) {
+      videoRef.current.currentTime = 0.5;
+      videoRef.current.pause();
+      setVideoFinalizado(false);
+      setTiempoRestante("");
+      setHoverActivo(false);
+      hoverRef.current = false;
+    }
   };
 
   const alEntrarMouse = async () => {
@@ -94,7 +111,6 @@ const TarjetasVideos = ({
   };
 
   const urlVideo = `/watch/${video.id.replace(/\.[^/.]+$/, "")}`;
-  // ... (imports y lógica de hooks iguales)
 
   return (
     <section
@@ -109,7 +125,7 @@ const TarjetasVideos = ({
           className={cssInicio.imagen}
           muted
           playsInline
-          onEnded={() => setVideoFinalizado(true)}
+          onEnded={reiniciarVideo} // ✅ CAMBIADO: Reinicia en lugar de solo setear estado
         />
         <section
           className={
@@ -136,7 +152,6 @@ const TarjetasVideos = ({
           />
         )}
 
-        {/* Este contenedor 'textos' ahora tiene min-width: 0 por el CSS corregido */}
         <section className={cssInicio.textos}>
           <Link
             href={urlVideo}

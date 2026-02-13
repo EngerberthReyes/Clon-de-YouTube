@@ -3,7 +3,6 @@
    ========================================================================== */
 .flexVideos {
   display: flex;
-  flex-wrap: wrap;
   gap: 16px;
   padding: 20px;
   justify-content: flex-start;
@@ -273,7 +272,11 @@
 }
 
 /* MÓVIL: Tarjetas laterales en columna completa (como YouTube) */
-@media (max-width: 1013px) {
+@media (max-width: 1014px) {
+  .flexVideos {
+    flex-wrap: wrap;
+  }
+
   .tarjetaLateral {
     flex-direction: column;
     gap: 8px;
