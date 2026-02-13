@@ -9,6 +9,7 @@ import Image from "next/image";
 
 interface Video {
   id: string;
+  idParaVisitas: string;
   src: string;
   titulo: string;
   vistas: string;
@@ -24,6 +25,8 @@ const VerVideo = ({ params }: { params: Promise<{ id: string }> }) => {
 
   const [videosSugeridos, setVideosSugeridos] = useState<Video[]>([]);
   const [cargandoInicial, setCargandoInicial] = useState(true);
+  const [vistasLocales, setVistasLocales] = useState(0);
+  const [suscrito, setSuscrito] = useState(false);
   const referenciaSocket = useRef<any>(null);
 
   useEffect(() => {
@@ -50,24 +53,52 @@ const VerVideo = ({ params }: { params: Promise<{ id: string }> }) => {
     (v) => v.id.replace(/\.[^/.]+$/, "") === videoIdUrl,
   );
 
-  const srcFinal = cargandoInicial
-    ? undefined
-    : videoActual
-      ? videoActual.src
-      : null;
+  useEffect(() => {
+    const nombreLimpioURL = videoIdUrl.replace(/[-_]/g, " ");
+    document.title = `${videoActual?.titulo || nombreLimpioURL} - Clon de YouTube`;
+
+    if (videoActual) {
+      const mapaSubs = JSON.parse(
+        localStorage.getItem("registro_suscripciones") || "{}",
+      );
+      setSuscrito(!!mapaSubs[videoActual.canal]);
+
+      const STORAGE_KEY = "registro_videos_vistos";
+      const mapa = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      mapa[videoActual.idParaVisitas] =
+        (mapa[videoActual.idParaVisitas] || 0) + 1;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(mapa));
+      setVistasLocales(mapa[videoActual.idParaVisitas]);
+      window.dispatchEvent(new Event("storage"));
+    }
+  }, [videoActual, videoIdUrl]);
+
+  const manejarSuscripcion = () => {
+    if (!videoActual) return;
+    const STORAGE_KEY = "registro_suscripciones";
+    const mapa = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+    const nuevoEstado = !suscrito;
+    if (nuevoEstado) {
+      mapa[videoActual.canal] = true;
+    } else {
+      delete mapa[videoActual.canal];
+    }
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(mapa));
+    setSuscrito(nuevoEstado);
+    window.dispatchEvent(new Event("storage"));
+  };
 
   const indexActual = videosSugeridos.findIndex(
     (v) => v.id.replace(/\.[^/.]+$/, "") === videoIdUrl,
   );
   const siguienteVideo = videosSugeridos[indexActual + 1] || videosSugeridos[0];
-
-  useEffect(() => {
-    const tituloLimpio =
-      videoActual?.titulo ||
-      videoIdUrl.replaceAll("-", " ").replaceAll("_", " ");
-    document.title = `${tituloLimpio} - Video Player`;
-  }, [videoActual, videoIdUrl]);
-
+  const srcFinal = cargandoInicial
+    ? undefined
+    : videoActual
+      ? videoActual.src
+      : null;
   const mostrarCanalInexistente = !cargandoInicial && !videoActual;
 
   return (
@@ -81,44 +112,56 @@ const VerVideo = ({ params }: { params: Promise<{ id: string }> }) => {
               className={cssWatch.reproductor}
             />
           </section>
-          <h1 className={cssWatch.titulo}>
-            {videoActual?.titulo ||
-              videoIdUrl.replaceAll("-", " ").replaceAll("_", " ")}
+
+          <h1 className={cssWatch.titulo} title={videoActual?.titulo}>
+            {cargandoInicial
+              ? "Cargando..."
+              : videoActual?.titulo || videoIdUrl.replace(/[-_]/g, " ")}
           </h1>
 
           <section className={cssWatch.infoCanal}>
-            <section className={cssWatch.contenedorAvatar}>
-              <Image
-                src={
-                  mostrarCanalInexistente
-                    ? "/imagenes/error-canal.png"
-                    : videoActual?.srcAvatar || "/imagenes/default.png"
-                }
-                alt="Avatar del Canal"
-                width={48}
-                height={48}
-                className={cssWatch.avatarGrande}
-                unoptimized
-              />
+            <section className={cssWatch.canalYVisitas}>
+              <section className={cssWatch.contenedorAvatar}>
+                <Image
+                  src={
+                    (!mostrarCanalInexistente && videoActual?.srcAvatar) ||
+                    "/imagenes/ImagenPorDefecto.webp"
+                  }
+                  alt="Avatar"
+                  width={48}
+                  height={48}
+                  className={cssWatch.avatarGrande}
+                  unoptimized
+                />
+              </section>
+
+              <section className={cssWatch.detallesCanal}>
+                <p className={cssWatch.nombreCanal} title={videoActual?.canal}>
+                  {cargandoInicial
+                    ? "Cargando..."
+                    : videoActual?.canal || "Canal No Encontrado"}
+                </p>
+                <p className={cssWatch.vistas}>
+                  {cargandoInicial
+                    ? "Calculando..."
+                    : `${vistasLocales} vistas • ${videoActual?.tiempoSubida || "Inexistente"}`}
+                </p>
+                <p className={cssWatch.subs}>
+                  {mostrarCanalInexistente
+                    ? "0 Suscriptores"
+                    : suscrito
+                      ? "1,200,001 Suscriptores"
+                      : "1.2 M Suscriptores"}
+                </p>
+              </section>
             </section>
-            <section className={cssWatch.detallesCanal}>
-              <p className={cssWatch.nombreCanal}>
-                {cargandoInicial
-                  ? "Cargando..."
-                  : videoActual?.canal || "Canal No Encontrado"}
-              </p>
-              <p className={cssWatch.subs}>
-                {mostrarCanalInexistente
-                  ? "0 Suscriptores"
-                  : "1.2 M Suscriptores"}
-              </p>
-            </section>
+
             <button
-              className={cssWatch.btnSuscribir}
+              onClick={manejarSuscripcion}
+              className={`${cssWatch.btnSuscribir} ${suscrito ? cssWatch.botonSuscrito : ""}`}
               disabled={mostrarCanalInexistente}
-              style={{ opacity: mostrarCanalInexistente ? 0.5 : 1 }}
             >
-              Suscribirse
+              {suscrito ? "Suscrito" : "Suscribirse"}
             </button>
           </section>
         </section>
@@ -130,7 +173,7 @@ const VerVideo = ({ params }: { params: Promise<{ id: string }> }) => {
               .map((video) => (
                 <TarjetasVideos
                   key={video.id}
-                  video={{ ...video, id: video.id.replace(/\.[^/.]+$/, "") }}
+                  video={video}
                   variante="lateral"
                 />
               ))}

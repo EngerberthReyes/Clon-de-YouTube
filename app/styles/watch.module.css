@@ -7,11 +7,13 @@
 
 .video {
   display: flex;
+  flex-direction: column; /* Por defecto en columna para móviles */
   gap: 24px;
 }
 
 .columnaPrincipal {
   flex: 3;
+  order: 1; /* Video primero */
 }
 
 .contenedorReproductor {
@@ -29,8 +31,22 @@
 
 .titulo {
   font-size: 20px;
-  margin: 12px 0;
+  margin: 0.5rem 0;
   font-weight: bold;
+  color: #eeeeee;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  word-break: break-word;
+  -webkit-box-orient: vertical;
+  line-height: 1.2;
+  display: -webkit-box;
+  overflow: hidden;
+}
+
+.canalYVisitas {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-start;
 }
 
 .infoCanal {
@@ -44,7 +60,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background-color: #555;
+  object-fit: cover;
 }
 
 .btnSuscribir {
@@ -60,7 +76,8 @@
 
 .columnaLateral {
   flex: 1;
-  display: none;
+  order: 2; /* Lateral después del video */
+  display: block; /* Siempre visible */
 }
 
 .cargandoYError {
@@ -93,8 +110,17 @@
   color: #000000;
 }
 
-@media (min-width: 1024px) {
-  .columnaLateral {
-    display: block;
+.listaSugeridos {
+  display: flex;
+  flex-direction: row;
+}
+
+@media (min-width: 1014px) {
+  .listaSugeridos {
+    flex-direction: column;
+  }
+
+  .video {
+    flex-direction: row; /* Cambia a horizontal */
   }
 }

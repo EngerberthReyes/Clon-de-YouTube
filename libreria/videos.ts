@@ -30,6 +30,7 @@ const obtenerDuracion = async (ruta: string) => {
     return "00:00";
   }
 };
+
 export const obtenerVideoPorId = async (id: string) => {
   const directorioVideos = path.join(process.cwd(), "public", "videos");
   const directorioImagenes = path.join(process.cwd(), "public", "imagenes");
@@ -38,9 +39,15 @@ export const obtenerVideoPorId = async (id: string) => {
     const archivos = await fs.readdir(directorioVideos);
     const imagenes = await fs.readdir(directorioImagenes);
 
-    const archivoReal = archivos.find(
+    const listaVideos = archivos.filter((f) =>
+      extVideos.includes(path.extname(f).toLowerCase()),
+    );
+
+    const indiceReal = listaVideos.findIndex(
       (f) => f.replace(/\.[^/.]+$/, "") === decodeURIComponent(id),
     );
+
+    const archivoReal = listaVideos[indiceReal];
 
     if (!archivoReal) throw new Error("Archivo no encontrado");
 
@@ -49,6 +56,7 @@ export const obtenerVideoPorId = async (id: string) => {
 
     return {
       id: archivoReal,
+      idParaVisitas: indiceReal.toString(), // <--- Atributo añadido aquí
       src: `/videos/${encodeURIComponent(archivoReal)}`,
       titulo: limpiarTitulo(archivoReal),
       tiempo: duracion,
@@ -61,6 +69,7 @@ export const obtenerVideoPorId = async (id: string) => {
   } catch (err) {
     return {
       id,
+      idParaVisitas: "-1",
       src: null,
       titulo: "No encontrado",
       tiempo: "00:00",
@@ -94,6 +103,7 @@ export const obtenerVideos = async () => {
 
         return {
           id: archivo,
+          idParaVisitas: indice.toString(),
           src: `/videos/${encodeURIComponent(archivo)}`,
           titulo: limpiarTitulo(archivo),
           vistas: "0 vistas",

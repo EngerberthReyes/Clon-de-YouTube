@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import cssInicio from "../../styles/inicio.module.css";
 import Image from "next/image";
 
 interface Video {
   id: string;
+  idParaVisitas: string;
   src: string;
   titulo: string;
   vistas: string;
@@ -30,114 +31,74 @@ const TarjetasVideos = ({
   const [tiempoRestante, setTiempoRestante] = useState("");
   const [hoverActivo, setHoverActivo] = useState(false);
   const [videoFinalizado, setVideoFinalizado] = useState(false);
+  const [vistasDinamicas, setVistasDinamicas] = useState(0);
+  const [estaSuscritoAlCanal, setEstaSuscritoAlCanal] = useState(false);
 
   const esLateral = variante === "lateral";
 
-  const formatearTiempo = (segundosTotales: number) => {
-    if (!Number.isFinite(segundosTotales) || segundosTotales < 0)
-      return "00:00";
+  const actualizarDatosDesdeLocal = useCallback(() => {
+    const mapaVistas = JSON.parse(
+      localStorage.getItem("registro_videos_vistos") || "{}",
+    );
+    setVistasDinamicas(mapaVistas[video.idParaVisitas] || 0);
 
-    const horas = Math.floor(segundosTotales / 3600);
-    const minutos = Math.floor((segundosTotales % 3600) / 60);
-    const segundos = Math.floor(segundosTotales % 60);
-
-    const mm = minutos.toString().padStart(2, "0");
-    const ss = segundos.toString().padStart(2, "0");
-
-    return horas > 0
-      ? `${horas.toString().padStart(2, "0")}:${mm}:${ss}`
-      : `${mm}:${ss}`;
-  };
-
-  const detenerRAF = () => {
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-  };
-
-  const actualizarReloj = () => {
-    const videoEl = videoRef.current;
-
-    if (!videoEl || !hoverRef.current || videoFinalizado) {
-      detenerRAF();
-      return;
-    }
-
-    const restante = videoEl.duration - videoEl.currentTime;
-    setTiempoRestante(formatearTiempo(restante > 0 ? restante : 0));
-
-    rafRef.current = requestAnimationFrame(actualizarReloj);
-  };
+    const mapaSubs = JSON.parse(
+      localStorage.getItem("registro_suscripciones") || "{}",
+    );
+    setEstaSuscritoAlCanal(!!mapaSubs[video.canal]);
+  }, [video.idParaVisitas, video.canal]);
 
   useEffect(() => {
-    return () => detenerRAF();
-  }, []);
+    actualizarDatosDesdeLocal();
+    window.addEventListener("storage", actualizarDatosDesdeLocal);
+    return () =>
+      window.removeEventListener("storage", actualizarDatosDesdeLocal);
+  }, [actualizarDatosDesdeLocal]);
 
-  const esperarMetadata = (videoEl: HTMLVideoElement) => {
-    if (videoEl.readyState >= 1) return Promise.resolve();
+  const formatearTiempo = (segundos: number) => {
+    const min = Math.floor(segundos / 60);
+    const seg = Math.floor(segundos % 60);
+    return `${min}:${seg.toString().padStart(2, "0")}`;
+  };
 
-    return new Promise<void>((resolve) => {
-      const manejador = () => {
-        videoEl.removeEventListener("loadedmetadata", manejador);
-        resolve();
-      };
-      videoEl.addEventListener("loadedmetadata", manejador);
-    });
+  const actualizarCronometro = () => {
+    if (!videoRef.current || !hoverRef.current || videoFinalizado) return;
+    const rest = videoRef.current.duration - videoRef.current.currentTime;
+    setTiempoRestante(formatearTiempo(rest > 0 ? rest : 0));
+    rafRef.current = requestAnimationFrame(actualizarCronometro);
   };
 
   const alEntrarMouse = async () => {
-    const videoEl = videoRef.current;
-    if (!videoEl) return;
-
+    const el = videoRef.current;
+    if (!el) return;
     hoverRef.current = true;
-    videoEl.controls = !esLateral;
     setHoverActivo(true);
     setVideoFinalizado(false);
-
-    await esperarMetadata(videoEl);
-
     try {
-      await videoEl.play();
+      await el.play();
+      rafRef.current = requestAnimationFrame(actualizarCronometro);
     } catch {
-      // Autoplay bloqueado
+      /* Autoplay block */
     }
-
-    rafRef.current = requestAnimationFrame(actualizarReloj);
-  };
-
-  const resetearVideo = async () => {
-    const videoEl = videoRef.current;
-    if (!videoEl) return;
-
-    detenerRAF();
-    videoEl.pause();
-
-    await esperarMetadata(videoEl);
-    videoEl.currentTime = 0.5;
-    videoEl.controls = false;
   };
 
   const alSalirMouse = () => {
     hoverRef.current = false;
     setHoverActivo(false);
-    setVideoFinalizado(false);
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = 0.5;
+    }
     setTiempoRestante("");
-    resetearVideo();
-  };
-
-  const alTerminarVideo = () => {
-    setVideoFinalizado(true);
-    resetearVideo();
   };
 
   const urlVideo = `/watch/${video.id.replace(/\.[^/.]+$/, "")}`;
+  // ... (imports y lógica de hooks iguales)
 
   return (
     <section
-      className={`${cssInicio.tarjetaVideo} ${
-        esLateral ? cssInicio.tarjetaLateral : ""
-      }`}
+      className={`${cssInicio.tarjetaVideo} ${esLateral ? cssInicio.tarjetaLateral : ""}`}
       onMouseEnter={alEntrarMouse}
       onMouseLeave={alSalirMouse}
     >
@@ -147,44 +108,50 @@ const TarjetasVideos = ({
           src={`${video.src}#t=0.5`}
           className={cssInicio.imagen}
           muted
-          onEnded={alTerminarVideo}
+          playsInline
+          onEnded={() => setVideoFinalizado(true)}
         />
-
-        {hoverActivo && !videoFinalizado ? (
-          <section className={cssInicio.temporizadorReversa}>
-            {tiempoRestante || video.tiempo}
-          </section>
-        ) : (
-          <section className={cssInicio.duracionFija}>{video.tiempo}</section>
-        )}
+        <section
+          className={
+            hoverActivo && !videoFinalizado
+              ? cssInicio.temporizadorReversa
+              : cssInicio.duracionFija
+          }
+        >
+          {hoverActivo && !videoFinalizado
+            ? tiempoRestante || video.tiempo
+            : video.tiempo}
+        </section>
       </Link>
-      <section
-        className={`${cssInicio.info} ${
-          esLateral ? cssInicio.infoLateral : ""
-        }`}
-      >
+
+      <section className={cssInicio.info}>
         {!esLateral && (
           <Image
-            src={video?.srcAvatar}
+            src={video?.srcAvatar || "/imagenes/ImagenPorDefecto.webp"}
             alt="Avatar"
-            width={1}
-            height={1}
+            width={36}
+            height={36}
             className={cssInicio.avatar}
+            unoptimized
           />
         )}
 
+        {/* Este contenedor 'textos' ahora tiene min-width: 0 por el CSS corregido */}
         <section className={cssInicio.textos}>
-          <Link href={urlVideo} className={cssInicio.enlaceTitulo}>
+          <Link
+            href={urlVideo}
+            className={cssInicio.enlaceTitulo}
+            title={video.titulo}
+          >
             <h3 className={cssInicio.titulo}>{video.titulo}</h3>
           </Link>
-
-          <p className={cssInicio.canal}>{video.canal}</p>
-
-          <Link href={urlVideo} className={cssInicio.enlaceMetadatos}>
-            <p className={cssInicio.metadatos}>
-              {video.vistas} • {video.tiempoSubida}
-            </p>
-          </Link>
+          <p className={cssInicio.canal} title={video.canal}>
+            {video.canal}
+            {estaSuscritoAlCanal && <span> • Suscrito</span>}
+          </p>
+          <p className={cssInicio.metadatos}>
+            {vistasDinamicas} vistas • {video.tiempoSubida}
+          </p>
         </section>
       </section>
     </section>
