@@ -148,7 +148,6 @@ const VerVideoContenido = () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(mapaVistas));
     setVistasLocales(nuevasVistas);
     window.dispatchEvent(new Event("storage"));
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [videoActual?.idParaVisitas]);
 
   useEffect(() => {
