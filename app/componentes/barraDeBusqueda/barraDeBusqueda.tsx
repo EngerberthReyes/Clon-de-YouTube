@@ -1,11 +1,17 @@
+// componentes/barraDeBusqueda/barraDeBusqueda.tsx
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import cssInicio from "../../styles/inicio.module.css";
+import { useBusqueda } from "../../contexto/contextoDeBusqueda";
 
 const BarraDeBusqueda = () => {
+  const { setTermino } = useBusqueda();
+
   return (
     <header className={cssInicio.seccionSuperior}>
-      <Link href={`/`} className={cssInicio.enlaceVideo}>
+      <Link href="/" className={cssInicio.enlaceVideo}>
         <section className={cssInicio.imagenInicial}>
           <Image
             src="/youtube-icono.png"
@@ -24,6 +30,7 @@ const BarraDeBusqueda = () => {
             type="text"
             placeholder="Buscar"
             className={cssInicio.inputBusqueda}
+            onChange={(e) => setTermino(e.target.value)}
           />
           <button className={cssInicio.seccionBusqueda}>
             <span>🔍</span>
@@ -33,7 +40,8 @@ const BarraDeBusqueda = () => {
           <span>🎤</span>
         </button>
       </nav>
-      <Link href={"/"}>
+
+      <Link href="/">
         <section className={cssInicio.botonIniciarSesion}>
           <button className={cssInicio.textoInicialSesion}>
             Iniciar Sesión
