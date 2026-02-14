@@ -86,7 +86,7 @@ const Inicio = () => {
     return (
       <section className={cssInicio.cargandoYError}>
         <h1 className={cssInicio.textoAdvertencias} title={termino}>
-          No Se Encontraron Videos Para "{termino}"
+          No Se Encontraron Videos Para: {termino}
         </h1>
       </section>
     );
