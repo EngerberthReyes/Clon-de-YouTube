@@ -171,9 +171,6 @@ const TarjetasVideos = ({ video, variante = "inicio" }: Props) => {
     >
       <Link
         href={urlVideo}
-        onClick={() =>
-          esLateral && window.scrollTo({ top: 0, behavior: "instant" })
-        }
         className={
           !esLateral ? cssInicio.overlayVideo : cssInicio.overlayVideoMostrar
         }
