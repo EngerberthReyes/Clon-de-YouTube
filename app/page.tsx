@@ -1,9 +1,11 @@
+// page.tsx (o Inicio.tsx)
 "use client";
 
 import TarjetasVideos from "./componentes/tarjetaVideos/tarjetaVideos";
 import cssInicio from "./styles/inicio.module.css";
 import { useEffect, useState, useRef } from "react";
 import { io } from "socket.io-client";
+import { useBusqueda } from "./contexto/contextoDeBusqueda";
 
 const forzarInicioArriba = () => {
   if (typeof window === "undefined") return;
@@ -14,7 +16,7 @@ const forzarInicioArriba = () => {
 
 const STORAGE_KEY = "registro_videos_vistos";
 
-function reconciliarRegistro(videosActuales: any[]) {
+const reconciliarRegistro = (videosActuales: any[]) => {
   const registroGuardado: Record<string, number> = JSON.parse(
     localStorage.getItem(STORAGE_KEY) || "{}",
   );
@@ -34,36 +36,25 @@ function reconciliarRegistro(videosActuales: any[]) {
 
   localStorage.setItem(STORAGE_KEY, JSON.stringify(nuevoRegistro));
   window.dispatchEvent(new Event("storage"));
-}
+};
 
 const Inicio = () => {
   const [videos, setVideos] = useState<any[]>([]);
-  const [conectado, setConectado] = useState(false);
+  const { termino } = useBusqueda();
   const referenciaSocket = useRef<any>(null);
 
   useEffect(() => {
     forzarInicioArriba();
-  }, []);
 
-  useEffect(() => {
     const conectarSocket = async () => {
       await fetch("/api/socket");
-
       if (!referenciaSocket.current) {
-        referenciaSocket.current = io({
-          path: "/api/socket/io",
-        });
-
-        referenciaSocket.current.on("connect", () => {
-          setConectado(true);
-        });
-
+        referenciaSocket.current = io({ path: "/api/socket/io" });
         referenciaSocket.current.on("lista-videos", (datos: any[]) => {
           setVideos(datos);
         });
       }
     };
-
     conectarSocket();
 
     return () => {
@@ -76,11 +67,15 @@ const Inicio = () => {
     reconciliarRegistro(videos);
   }, [videos]);
 
+  const videosFiltrados = videos.filter((video) =>
+    video.titulo.toLowerCase().includes(termino.toLowerCase()),
+  );
+
   return (
     <section>
       <main className={cssInicio.flexVideos}>
-        {videos.map((video) => (
-          <TarjetasVideos key={video.id} video={video} />
+        {videosFiltrados.map((video) => (
+          <TarjetasVideos key={video.id} video={video} variante="inicio" />
         ))}
       </main>
     </section>

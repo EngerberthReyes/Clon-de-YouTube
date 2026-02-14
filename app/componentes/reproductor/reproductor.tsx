@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import cssWatch from "../../styles/watch.module.css";
+import cssWatch from "../../styles/ver.module.css";
 
 interface ReproductorProps {
   src: string | null | undefined;

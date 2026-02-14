@@ -200,8 +200,8 @@ const TarjetasVideos = ({ video, variante = "inicio" }: Props) => {
             )}
           </p>
           <p className={cssInicio.metadatos}>
-            {vistasDinamicas.toLocaleString()} vistas •{" "}
-            {calcularTiempoRelativo(video?.fechaCreacion || "")}
+            {vistasDinamicas >= 0 &&
+              `${vistasDinamicas.toLocaleString()} ${vistasDinamicas >= 0 ? "Vistas" : "Vista"} • ${calcularTiempoRelativo(video?.fechaCreacion || "")}`}
           </p>
         </section>
       </section>

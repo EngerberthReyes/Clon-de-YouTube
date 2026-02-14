@@ -3,9 +3,10 @@
 import { useEffect, useState, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { io } from "socket.io-client";
-import cssWatch from "../styles/watch.module.css";
+import cssWatch from "../styles/ver.module.css";
 import TarjetasVideos from "../componentes/tarjetaVideos/tarjetaVideos";
 import Reproductor from "../componentes/reproductor/reproductor";
+import { useBusqueda } from "../contexto/contextoDeBusqueda";
 import Image from "next/image";
 
 interface Video {
@@ -178,6 +179,12 @@ const VerVideoContenido = () => {
 
   const mostrarCanalInexistente = !cargandoInicial && !videoActual;
 
+  const { termino } = useBusqueda();
+
+  const videosFiltrados = videosSugeridos.filter((video) =>
+    video.titulo.toLowerCase().includes(termino.toLowerCase()),
+  );
+
   return (
     <main className={cssWatch.partePrincipalVideo}>
       <section className={cssWatch.video}>
@@ -221,7 +228,9 @@ const VerVideoContenido = () => {
                   <p className={cssWatch.vistas}>
                     {cargandoInicial
                       ? "Calculando..."
-                      : `${cargandoInicial ? vistasLocales : ""} ${cargandoInicial ? `vistas •` : ""} ${calcularTiempoRelativo(videoActual?.fechaCreacion || "")}`}
+                      : videoActual && vistasLocales >= 0
+                        ? `${vistasLocales?.toLocaleString() || ""} ${vistasLocales > 1 ? "Vistas" : "Vista"} • ${calcularTiempoRelativo(videoActual?.fechaCreacion || "")}`
+                        : ""}
                   </p>
                   <p className={cssWatch.subs}>
                     {mostrarCanalInexistente
@@ -248,7 +257,8 @@ const VerVideoContenido = () => {
 
         <aside className={cssWatch.columnaLateral}>
           <section className={cssWatch.listaSugeridos}>
-            {videosSugeridos
+            {videosFiltrados
+              // videosSugeridos para que no busque
               .filter((v) => v.id.replace(/\.[^/.]+$/, "") !== videoIdUrl)
               .map((video) => (
                 <TarjetasVideos
