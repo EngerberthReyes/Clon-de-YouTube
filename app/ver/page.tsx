@@ -221,9 +221,14 @@ const VerVideoContenido = () => {
                     className={cssWatch.nombreCanal}
                     title={videoActual?.canal}
                   >
-                    {cargandoInicial
-                      ? "Cargando..."
-                      : videoActual?.canal || "Canal No Encontrado"}
+                    {cargandoInicial ? (
+                      "Cargando..."
+                    ) : (
+                      <>
+                        {videoActual?.canal || "Canal No Encontrado"}
+                        {suscrito && videoActual ? " • Suscrito" : ""}
+                      </>
+                    )}
                   </p>
                   <p className={cssWatch.vistas}>
                     {cargandoInicial
