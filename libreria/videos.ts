@@ -8,6 +8,53 @@ const ffprobeAsync = promisify(ffmpeg.ffprobe);
 const extVideos = [".mp4", ".webm", ".mov", ".mkv"];
 const extImagenes = [".jpg", ".jpeg", ".png", ".webp"];
 
+interface VideoMetadata {
+  vistas: number;
+  fechaRegistro: string;
+}
+
+const RUTA_METADATOS = path.join(process.cwd(), "data", "metadata.json");
+
+const gestionarMetadatos = async (id: string): Promise<VideoMetadata> => {
+  let todosLosMetadatos: Record<string, VideoMetadata> = {};
+
+  try {
+    const data = await fs.readFile(RUTA_METADATOS, "utf-8");
+    todosLosMetadatos = JSON.parse(data);
+  } catch {}
+
+  if (todosLosMetadatos[id]) {
+    return todosLosMetadatos[id];
+  }
+
+  const nuevaFecha = new Date().toLocaleString("es-ES", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  const nuevosDatos: VideoMetadata = {
+    vistas: 0,
+    fechaRegistro: nuevaFecha,
+  };
+
+  todosLosMetadatos[id] = nuevosDatos;
+
+  await fs.mkdir(path.dirname(RUTA_METADATOS), { recursive: true });
+  await fs.writeFile(
+    RUTA_METADATOS,
+    JSON.stringify(todosLosMetadatos, null, 2),
+  );
+
+  return nuevosDatos;
+};
+
+function obtenerIdPersistente(nombreArchivo: string): string {
+  return nombreArchivo.replace(/\.[^/.]+$/, "");
+}
+
 function limpiarTitulo(nombre: string) {
   return nombre
     .replace(/\.[^/.]+$/, "")
@@ -43,23 +90,25 @@ export const obtenerVideoPorId = async (id: string) => {
       extVideos.includes(path.extname(f).toLowerCase()),
     );
 
-    const indiceReal = listaVideos.findIndex(
+    const archivoReal = listaVideos.find(
       (f) => f.replace(/\.[^/.]+$/, "") === decodeURIComponent(id),
     );
-
-    const archivoReal = listaVideos[indiceReal];
 
     if (!archivoReal) throw new Error("Archivo no encontrado");
 
     const rutaAbsoluta = path.join(directorioVideos, archivoReal);
     const duracion = await obtenerDuracion(rutaAbsoluta);
 
+    const idParaMetadatos = obtenerIdPersistente(archivoReal);
+    const meta = await gestionarMetadatos(idParaMetadatos);
+
     return {
       id: archivoReal,
-      idParaVisitas: indiceReal.toString(),
+      idParaVisitas: idParaMetadatos,
       src: `/videos/${encodeURIComponent(archivoReal)}`,
       titulo: limpiarTitulo(archivoReal),
       tiempo: duracion,
+      fechaCreacion: meta.fechaRegistro,
       canal: "Mi Canal",
       srcAvatar:
         imagenes.length > 0
@@ -73,6 +122,7 @@ export const obtenerVideoPorId = async (id: string) => {
       src: null,
       titulo: "No encontrado",
       tiempo: "00:00",
+      fechaCreacion: "",
       canal: "Este canal no existe",
     };
   }
@@ -83,9 +133,6 @@ export const obtenerVideos = async () => {
   const directorioImagenes = path.join(process.cwd(), "public", "imagenes");
 
   try {
-    await fs.mkdir(directorioVideos, { recursive: true });
-    await fs.mkdir(directorioImagenes, { recursive: true });
-
     const todosLosArchivos = await fs.readdir(directorioVideos);
     const todasLasImagenes = await fs.readdir(directorioImagenes);
 
@@ -96,20 +143,26 @@ export const obtenerVideos = async () => {
       extImagenes.includes(path.extname(f).toLowerCase()),
     );
 
-    return Promise.all(
+    const videosCompletos = await Promise.all(
       listaVideos.map(async (archivo, indice) => {
         const rutaVideo = path.join(directorioVideos, archivo);
         const duracion = await obtenerDuracion(rutaVideo);
 
+        const idParaMetadatos = obtenerIdPersistente(archivo);
+        const meta = await gestionarMetadatos(idParaMetadatos);
+
         return {
           id: archivo,
-          idParaVisitas: indice.toString(),
+          idParaVisitas: idParaMetadatos,
           src: `/videos/${encodeURIComponent(archivo)}`,
           titulo: limpiarTitulo(archivo),
-          vistas: "0 vistas",
+          vistas:
+            meta.vistas < 1000
+              ? `${meta.vistas} vistas`
+              : `${(meta.vistas / 1000).toFixed(1)}k vistas`,
           canal: "Mi Canal",
-          tiempoSubida: "Recién subido",
           tiempo: duracion,
+          fechaCreacion: meta.fechaRegistro,
           srcAvatar:
             listaImagenes.length > 0
               ? `/imagenes/${encodeURIComponent(listaImagenes[indice % listaImagenes.length])}`
@@ -117,8 +170,10 @@ export const obtenerVideos = async () => {
         };
       }),
     );
+
+    return videosCompletos;
   } catch (error) {
-    console.error("Error crítico en obtenerVideos:", error);
+    console.error("Error al obtener videos:", error);
     return [];
   }
 };
