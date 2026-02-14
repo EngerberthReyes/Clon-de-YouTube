@@ -75,6 +75,7 @@ const TarjetasVideos = ({ video, variante = "inicio" }: Props) => {
   const [tiempoRestante, setTiempoRestante] = useState("");
   const [hoverActivo, setHoverActivo] = useState(false);
   const [vistasDinamicas, setVistasDinamicas] = useState(0);
+  const [videoFinalizado, setVideoFinalizado] = useState(false);
   const [estaSuscritoAlCanal, setEstaSuscritoAlCanal] = useState(false);
 
   const esLateral = variante === "lateral";
@@ -108,6 +109,7 @@ const TarjetasVideos = ({ video, variante = "inicio" }: Props) => {
     const el = videoRef.current;
     if (!el) return;
     hoverRef.current = true;
+    el.currentTime = 0;
     setHoverActivo(true);
     try {
       await el.play();
@@ -135,6 +137,18 @@ const TarjetasVideos = ({ video, variante = "inicio" }: Props) => {
       };
       rafRef.current = requestAnimationFrame(actualizar);
     } catch (err) {}
+  };
+
+  const reiniciarVideo = () => {
+    if (videoRef.current) {
+      videoRef.current.currentTime = 0.5;
+      videoRef.current.pause();
+      videoRef.current.controls = false;
+      setVideoFinalizado(false);
+      setTiempoRestante("");
+      setHoverActivo(false);
+      hoverRef.current = false;
+    }
   };
 
   const alSalirMouse = () => {
@@ -169,6 +183,7 @@ const TarjetasVideos = ({ video, variante = "inicio" }: Props) => {
           ref={videoRef}
           src={`${video.src}#t=0.5`}
           className={cssInicio.imagen}
+          onEnded={reiniciarVideo}
           muted
           playsInline
         />
