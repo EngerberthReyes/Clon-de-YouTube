@@ -248,7 +248,6 @@ const VerVideoContenido = () => {
                 </section>
               </section>
             </section>
-
             <button
               onClick={manejarSuscripcion}
               className={`${cssWatch.btnSuscribir} ${suscrito ? cssWatch.botonSuscrito : ""}`}
@@ -258,11 +257,9 @@ const VerVideoContenido = () => {
             </button>
           </section>
         </section>
-
         <aside className={cssWatch.columnaLateral}>
           <section className={cssWatch.listaSugeridos}>
             {videosFiltrados
-              // videosSugeridos para que no busque
               .filter((v) => v.id.replace(/\.[^/.]+$/, "") !== videoIdUrl)
               .map((video) => (
                 <TarjetasVideos

@@ -1,4 +1,3 @@
-// page.tsx (o Inicio.tsx)
 "use client";
 
 import TarjetasVideos from "./componentes/tarjetaVideos/tarjetaVideos";
@@ -40,6 +39,7 @@ const reconciliarRegistro = (videosActuales: any[]) => {
 
 const Inicio = () => {
   const [videos, setVideos] = useState<any[]>([]);
+  const [noHayVideos, setNoHayVideos] = useState(false);
   const { termino } = useBusqueda();
   const referenciaSocket = useRef<any>(null);
 
@@ -52,6 +52,7 @@ const Inicio = () => {
         referenciaSocket.current = io({ path: "/api/socket/io" });
         referenciaSocket.current.on("lista-videos", (datos: any[]) => {
           setVideos(datos);
+          setNoHayVideos(datos.length === 0);
         });
       }
     };
@@ -71,14 +72,34 @@ const Inicio = () => {
     video.titulo.toLowerCase().includes(termino.toLowerCase()),
   );
 
+  if (noHayVideos) {
+    return (
+      <section className={cssInicio.cargandoYError}>
+        <h1 className={cssInicio.textoAdvertencias}>
+          No Hay Videos Disponibles.
+        </h1>
+      </section>
+    );
+  }
+
+  if (videosFiltrados.length === 0 && videos.length > 0) {
+    return (
+      <section className={cssInicio.cargandoYError}>
+        <h1 className={cssInicio.textoAdvertencias} title={termino}>
+          No Se Encontraron Videos Para "{termino}"
+        </h1>
+      </section>
+    );
+  }
+
   return (
-    <section>
-      <main className={cssInicio.flexVideos}>
+    <main>
+      <section className={cssInicio.flexVideos}>
         {videosFiltrados.map((video) => (
           <TarjetasVideos key={video.id} video={video} variante="inicio" />
         ))}
-      </main>
-    </section>
+      </section>
+    </main>
   );
 };
 

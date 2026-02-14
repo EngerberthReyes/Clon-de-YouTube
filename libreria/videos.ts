@@ -158,8 +158,8 @@ export const obtenerVideos = async () => {
           titulo: limpiarTitulo(archivo),
           vistas:
             meta.vistas < 1000
-              ? `${meta.vistas} vistas`
-              : `${(meta.vistas / 1000).toFixed(1)}k vistas`,
+              ? `${meta.vistas} Vistas`
+              : `${(meta.vistas / 1000).toFixed(1)}K Vistas`,
           canal: "Mi Canal",
           tiempo: duracion,
           fechaCreacion: meta.fechaRegistro,
