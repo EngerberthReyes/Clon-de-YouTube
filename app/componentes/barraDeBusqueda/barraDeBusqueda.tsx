@@ -32,8 +32,8 @@ const BarraDeBusqueda = () => {
             className={cssInicio.inputBusqueda}
             onChange={(e) => setTermino(e.target.value)}
           />
-          <button className={cssInicio.seccionBusqueda}>
-            <span>🔍</span>
+          <button className={cssInicio.seccionBusqueda} tabIndex={0}>
+            <span className={cssInicio.lupa}>🔍</span>
           </button>
         </section>
         <button className={cssInicio.iconoMicrofono}>

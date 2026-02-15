@@ -340,12 +340,16 @@
   }
 }
 
-@media (max-width: 1014px) and (min-width: 651px) {
+@media (max-width: 1064px) and (min-width: 651px) {
   .flexVideos {
     display: flex;
     flex-wrap: wrap;
     gap: 16px;
     padding: 20px;
+  }
+
+  .tituloYoutube {
+    font-size: 11px;
   }
 
   .botonIniciarSesion {
@@ -369,12 +373,33 @@
     padding: 16px;
   }
 
-  .tituloYoutube {
+  .seccionFueraBusqueda {
+    flex: 0 100px;
+    transition: flex 0.2s ease;
+  }
+
+  .seccionFueraBusqueda:focus-within {
+    flex: 1;
+  }
+
+  .seccionFueraBusqueda:focus-within .iconoMicrofono {
     display: none;
   }
 
-  .botonIniciarSesion {
-    padding: 0px 16px;
+  .contenedorInput:not(:focus-within) {
+    flex: 0 40px;
+    height: 35px;
+    padding: 0;
+    height: 40px;
+    justify-content: center;
+  }
+
+  .contenedorInput:not(:focus-within) .inputBusqueda {
+    display: none;
+  }
+
+  .tituloYoutube {
+    display: none;
   }
 
   .tarjetaVideo {
