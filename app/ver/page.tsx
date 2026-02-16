@@ -261,6 +261,7 @@ const VerVideoContenido = () => {
           <section className={cssWatch.listaSugeridos}>
             {videosFiltrados
               .filter((v) => v.id.replace(/\.[^/.]+$/, "") !== videoIdUrl)
+              .slice(0, 7)
               .map((video) => (
                 <TarjetasVideos
                   key={video.idParaVisitas}
