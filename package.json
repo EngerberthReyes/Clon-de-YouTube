@@ -1,6 +1,6 @@
 {
-  "name": "youtube",
-  "version": "0.1.0",
+  "name": "youtube_clon",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
