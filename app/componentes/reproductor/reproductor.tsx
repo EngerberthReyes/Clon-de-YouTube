@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import cssWatch from "../../styles/ver.module.css";
+import cssWatch from "../../styles/visualizar.module.css";
 
 interface ReproductorProps {
   src: string | null | undefined;
@@ -67,7 +67,7 @@ const Reproductor = ({ src, siguienteId, className }: ReproductorProps) => {
         key={src}
         onEnded={() =>
           siguienteId &&
-          router.push(`/ver?video=${encodeURIComponent(siguienteId)}`)
+          router.push(`/visualizar?video=${encodeURIComponent(siguienteId)}`)
         }
         onLoadedData={manejarCarga}
         onError={manejarError}

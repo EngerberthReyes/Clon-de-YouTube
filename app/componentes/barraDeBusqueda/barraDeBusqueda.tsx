@@ -19,7 +19,7 @@ const BarraDeBusqueda = () => {
             height={40}
             priority
           />
-          <h2 className={cssInicio.tituloYoutube}>YouTube Clon</h2>
+          <h2 className={cssInicio.tituloYoutube}>Clon de YouTube</h2>
         </section>
       </Link>
 

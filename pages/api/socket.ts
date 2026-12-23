@@ -14,6 +14,10 @@ const Socket = (req: any, res: any) => {
     const io = new Server(res.socket.server, {
       path: "/api/socket/io",
       addTrailingSlash: false,
+      cors: {
+        origin: "*",
+        methods: ["GET", "POST"],
+      },
     });
 
     res.socket.server.io = io;
@@ -23,6 +27,7 @@ const Socket = (req: any, res: any) => {
     const watcher = chokidar.watch([directorioVideos, directorioImagenes], {
       ignoreInitial: true,
       persistent: true,
+      awaitWriteFinish: true,
     });
 
     watcher.on("all", async (evento) => {

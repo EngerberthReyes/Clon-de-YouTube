@@ -3,7 +3,7 @@
 import TarjetasVideos from "./componentes/tarjetaVideos/tarjetaVideos";
 import cssInicio from "./styles/inicio.module.css";
 import { useEffect, useState, useRef } from "react";
-import { io } from "socket.io-client";
+import { io, Socket } from "socket.io-client";
 import { useBusqueda } from "./contexto/contextoDeBusqueda";
 
 const forzarInicioArriba = () => {
@@ -28,7 +28,8 @@ const reconciliarRegistro = (videosActuales: any[]) => {
     if (registroGuardado[id] !== undefined) {
       nuevoRegistro[id] = registroGuardado[id];
     } else {
-      const inicial = parseInt(video.vistas.replace(/\D/g, "")) || 0;
+      const inicial =
+        parseInt(String(video.vistas ?? "").replace(/\D/g, ""), 10) || 0;
       nuevoRegistro[id] = inicial;
     }
   }
@@ -41,25 +42,40 @@ const Inicio = () => {
   const [videos, setVideos] = useState<any[]>([]);
   const [noHayVideos, setNoHayVideos] = useState(false);
   const { termino } = useBusqueda();
-  const referenciaSocket = useRef<any>(null);
+  const referenciaSocket = useRef<Socket | null>(null);
 
   useEffect(() => {
     forzarInicioArriba();
+    let cancelado = false;
 
     const conectarSocket = async () => {
-      await fetch("/api/socket");
-      if (!referenciaSocket.current) {
-        referenciaSocket.current = io({ path: "/api/socket/io" });
-        referenciaSocket.current.on("lista-videos", (datos: any[]) => {
-          setVideos(datos);
-          setNoHayVideos(datos.length === 0);
-        });
+      try {
+        await fetch("/api/socket");
+        if (cancelado) return;
+
+        if (!referenciaSocket.current) {
+          referenciaSocket.current = io({ path: "/api/socket/io" });
+
+          referenciaSocket.current.on("lista-videos", (datos: any[]) => {
+            if (!cancelado) {
+              setVideos(datos);
+              setNoHayVideos(datos.length === 0);
+            }
+          });
+        }
+      } catch (error) {
+        console.error("Error al inicializar Socket.IO:", error);
       }
     };
+
     conectarSocket();
 
     return () => {
-      if (referenciaSocket.current) referenciaSocket.current.disconnect();
+      cancelado = true;
+      if (referenciaSocket.current) {
+        referenciaSocket.current.disconnect();
+        referenciaSocket.current = null;
+      }
     };
   }, []);
 
@@ -69,7 +85,7 @@ const Inicio = () => {
   }, [videos]);
 
   const videosFiltrados = videos.filter((video) =>
-    video.titulo.toLowerCase().includes(termino.toLowerCase()),
+    video.titulo?.toLowerCase().includes(termino.toLowerCase()),
   );
 
   if (noHayVideos) {

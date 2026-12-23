@@ -1,9 +1,6 @@
 import path from "path";
 import fs from "fs/promises";
-import ffmpeg from "fluent-ffmpeg";
-import { promisify } from "util";
-
-const ffprobeAsync = promisify(ffmpeg.ffprobe);
+import { parseFile } from "music-metadata";
 
 const extVideos = [".mp4", ".webm", ".mov", ".mkv"];
 const extImagenes = [".jpg", ".jpeg", ".png", ".webp"];
@@ -62,20 +59,78 @@ function limpiarTitulo(nombre: string) {
     .replaceAll("_", " ");
 }
 
-const obtenerDuracion = async (ruta: string) => {
+const leerDuracionNativaMP4 = async (ruta: string): Promise<number> => {
   try {
-    const metadata: any = await ffprobeAsync(ruta);
-    const segundos = metadata.format.duration || 0;
-    const min = Math.floor(segundos / 60)
-      .toString()
-      .padStart(2, "0");
-    const seg = Math.floor(segundos % 60)
-      .toString()
-      .padStart(2, "0");
-    return `${min}:${seg}`;
+    const handle = await fs.open(ruta, "r");
+    const stats = await handle.stat();
+    const tamanoBloque = Math.min(512 * 1024, stats.size);
+    const bufferInicio = Buffer.alloc(tamanoBloque);
+    await handle.read(bufferInicio, 0, tamanoBloque, 0);
+
+    let index = bufferInicio.indexOf(Buffer.from("mvhd"));
+    let slice = bufferInicio;
+
+    if (index === -1 && stats.size > tamanoBloque) {
+      const bufferFinal = Buffer.alloc(tamanoBloque);
+      await handle.read(
+        bufferFinal,
+        0,
+        tamanoBloque,
+        stats.size - tamanoBloque,
+      );
+      index = bufferFinal.indexOf(Buffer.from("mvhd"));
+      slice = bufferFinal;
+    }
+
+    await handle.close();
+
+    if (index === -1) return 0;
+
+    const version = slice[index + 4];
+    const timescale =
+      version === 1
+        ? slice.readUInt32BE(index + 24)
+        : slice.readUInt32BE(index + 16);
+    const duration =
+      version === 1
+        ? Number(slice.readBigUInt64BE(index + 28))
+        : slice.readUInt32BE(index + 20);
+
+    return timescale > 0 ? duration / timescale : 0;
   } catch {
-    return "00:00";
+    return 0;
   }
+};
+
+const obtenerDuracion = async (ruta: string): Promise<string> => {
+  let segundos = 0;
+
+  try {
+    const metadata = await parseFile(ruta, { duration: true });
+    segundos = metadata.format.duration || 0;
+  } catch (error) {
+    console.warn(`music-metadata falló con ${path.basename(ruta)}:`, error);
+  }
+
+  if (!segundos || segundos <= 0) {
+    segundos = await leerDuracionNativaMP4(ruta);
+  }
+
+  console.log(
+    `[DEBUG] Archivo: ${path.basename(ruta)} -> Segundos: ${segundos}`,
+  );
+
+  if (!segundos || isNaN(segundos) || segundos <= 0) return "00:00";
+
+  const horas = Math.floor(segundos / 3600);
+  const min = Math.floor((segundos % 3600) / 60)
+    .toString()
+    .padStart(2, "0");
+  const seg = Math.floor(segundos % 60)
+    .toString()
+    .padStart(2, "0");
+
+  return horas > 0 ? `${horas}:${min}:${seg}` : `${min}:${seg}`;
 };
 
 export const obtenerVideoPorId = async (id: string) => {

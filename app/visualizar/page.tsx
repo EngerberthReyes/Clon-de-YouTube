@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { io } from "socket.io-client";
-import cssWatch from "../styles/ver.module.css";
+import cssWatch from "../styles/visualizar.module.css";
 import TarjetasVideos from "../componentes/tarjetaVideos/tarjetaVideos";
 import Reproductor from "../componentes/reproductor/reproductor";
 import { useBusqueda } from "../contexto/contextoDeBusqueda";

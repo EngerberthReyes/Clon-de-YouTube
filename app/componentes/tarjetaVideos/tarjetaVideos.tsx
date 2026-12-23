@@ -64,6 +64,22 @@ const calcularTiempoRelativo = (fechaString: string): string => {
   }
 };
 
+const formatearSegundos = (segundosTotales: number): string => {
+  const limpio = Math.max(0, Math.floor(segundosTotales));
+  const horas = Math.floor(limpio / 3600);
+  const minutos = Math.floor((limpio % 3600) / 60);
+  const segundos = limpio % 60;
+
+  if (horas > 0) {
+    return `${horas.toString().padStart(2, "0")}:${minutos
+      .toString()
+      .padStart(2, "0")}:${segundos.toString().padStart(2, "0")}`;
+  }
+  return `${minutos.toString().padStart(2, "0")}:${segundos
+    .toString()
+    .padStart(2, "0")}`;
+};
+
 const TarjetasVideos = ({ video, variante = "inicio" }: Props) => {
   useEffect(() => {
     forzarInicioArriba();
@@ -75,11 +91,12 @@ const TarjetasVideos = ({ video, variante = "inicio" }: Props) => {
   const [tiempoRestante, setTiempoRestante] = useState("");
   const [hoverActivo, setHoverActivo] = useState(false);
   const [vistasDinamicas, setVistasDinamicas] = useState(0);
-  const [videoFinalizado, setVideoFinalizado] = useState(false);
   const [estaSuscritoAlCanal, setEstaSuscritoAlCanal] = useState(false);
 
   const esLateral = variante === "lateral";
-  const urlVideo = `/ver?video=${video.id.replace(/\.[^/.]+$/, "")}`;
+  const urlVideo = `/visualizar?video=${video.id.replace(/\.[^/.]+$/, "")}`;
+  console.log(video);
+  const duracionFija = video.tiempo || "00:00";
 
   const sincronizarDatos = useCallback(() => {
     const mapaVistas = JSON.parse(
@@ -102,53 +119,55 @@ const TarjetasVideos = ({ video, variante = "inicio" }: Props) => {
   useEffect(() => {
     sincronizarDatos();
     window.addEventListener("storage", sincronizarDatos);
-    return () => window.removeEventListener("storage", sincronizarDatos);
+    return () => {
+      window.removeEventListener("storage", sincronizarDatos);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
   }, [sincronizarDatos]);
+
+  const actualizarTiempoRestante = () => {
+    const vid = videoRef.current;
+    if (!hoverRef.current || !vid) return;
+
+    if (Number.isFinite(vid.duration) && vid.duration > 0) {
+      const rest = vid.duration - vid.currentTime;
+      setTiempoRestante(formatearSegundos(rest));
+    }
+  };
 
   const alEntrarMouse = async () => {
     const el = videoRef.current;
     if (!el) return;
+
     hoverRef.current = true;
-    el.currentTime = 0;
     setHoverActivo(true);
+    setTiempoRestante(duracionFija);
+
     try {
+      el.currentTime = 0;
       await el.play();
       if (!esLateral) el.controls = true;
-      const actualizar = () => {
-        if (!hoverRef.current || !el) return;
-        const rest = el.duration - el.currentTime;
-        if (!isNaN(rest)) {
-          const totalSegundos = Math.floor(rest);
-          const horas = Math.floor(totalSegundos / 3600);
-          const minutos = Math.floor((totalSegundos % 3600) / 60);
-          const segundos = totalSegundos % 60;
 
-          let tiempoFormateado: string;
-
-          if (horas > 0) {
-            tiempoFormateado = `${horas.toString().padStart(2, "0")}:${minutos.toString().padStart(2, "0")}:${segundos.toString().padStart(2, "0")}`;
-          } else {
-            tiempoFormateado = `${minutos.toString().padStart(2, "0")}:${segundos.toString().padStart(2, "0")}`;
-          }
-
-          setTiempoRestante(tiempoFormateado);
-        }
-        rafRef.current = requestAnimationFrame(actualizar);
+      const loop = () => {
+        if (!hoverRef.current || !videoRef.current) return;
+        actualizarTiempoRestante();
+        rafRef.current = requestAnimationFrame(loop);
       };
-      rafRef.current = requestAnimationFrame(actualizar);
+
+      rafRef.current = requestAnimationFrame(loop);
     } catch (err) {}
   };
 
   const reiniciarVideo = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
     if (videoRef.current) {
       videoRef.current.currentTime = 0.5;
       videoRef.current.pause();
       videoRef.current.controls = false;
-      setVideoFinalizado(false);
-      setTiempoRestante("");
-      setHoverActivo(false);
-      hoverRef.current = false;
     }
+    setTiempoRestante("");
+    setHoverActivo(false);
+    hoverRef.current = false;
   };
 
   const alSalirMouse = () => {
@@ -165,7 +184,9 @@ const TarjetasVideos = ({ video, variante = "inicio" }: Props) => {
 
   return (
     <section
-      className={`${!esLateral ? cssInicio.tarjetaVideo : ""} ${esLateral ? cssInicio.tarjetaLateral : ""}`}
+      className={`${!esLateral ? cssInicio.tarjetaVideo : ""} ${
+        esLateral ? cssInicio.tarjetaLateral : ""
+      }`}
       onMouseEnter={alEntrarMouse}
       onMouseLeave={alSalirMouse}
     >
@@ -181,6 +202,9 @@ const TarjetasVideos = ({ video, variante = "inicio" }: Props) => {
           src={`${video.src}#t=0.5`}
           className={cssInicio.imagen}
           onEnded={reiniciarVideo}
+          onLoadedMetadata={actualizarTiempoRestante}
+          onTimeUpdate={actualizarTiempoRestante}
+          preload="metadata"
           muted
           playsInline
         />
@@ -189,7 +213,7 @@ const TarjetasVideos = ({ video, variante = "inicio" }: Props) => {
             hoverActivo ? cssInicio.temporizadorReversa : cssInicio.duracionFija
           }
         >
-          {hoverActivo ? tiempoRestante || video.tiempo : video.tiempo}
+          {hoverActivo ? tiempoRestante || duracionFija : duracionFija}
         </section>
       </section>
       <section className={cssInicio.info}>
@@ -199,12 +223,19 @@ const TarjetasVideos = ({ video, variante = "inicio" }: Props) => {
             alt="Avatar"
             width={36}
             height={36}
+            style={{ objectFit: "cover" }}
             className={cssInicio.avatar}
             unoptimized
           />
         )}
         <section className={cssInicio.textos}>
-          <h3 className={cssInicio.titulo}>{video.titulo}</h3>
+          <Link
+            className={cssInicio.titulo}
+            title={video.titulo}
+            href={urlVideo}
+          >
+            {video.titulo}
+          </Link>
           <p className={cssInicio.canal}>
             {video.canal}{" "}
             {estaSuscritoAlCanal && (
@@ -213,7 +244,9 @@ const TarjetasVideos = ({ video, variante = "inicio" }: Props) => {
           </p>
           <p className={cssInicio.metadatos}>
             {vistasDinamicas >= 0 &&
-              `${vistasDinamicas.toLocaleString()} ${vistasDinamicas >= 0 ? "Vistas" : "Vista"} • ${calcularTiempoRelativo(video?.fechaCreacion || "")}`}
+              `${vistasDinamicas.toLocaleString()} ${
+                vistasDinamicas === 1 ? "Vista" : "Vistas"
+              } • ${calcularTiempoRelativo(video?.fechaCreacion || "")}`}
           </p>
         </section>
       </section>
